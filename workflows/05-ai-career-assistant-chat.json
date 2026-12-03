@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## AI career assistant\nChat with an AI that can read and edit your myLebenslauf CV and search the job board. Try:\n- *\"Find remote Python jobs in Germany.\"*\n- *\"Rewrite my profile summary for a data analyst role.\"*\n- *\"Save the second job for later.\"*\n\n### Setup\n1. Create the myLebenslauf credential with your API key (mylebenslauf.online → Settings → API) and select it in the four myLebenslauf tools.\n2. **Chat model**: add your own Anthropic API key (or swap in another chat model, e.g. OpenAI). The model's usage is billed by that provider.\n3. Open the chat (button at the bottom of the canvas) and start asking.\n\nThe assistant always reads your CV before changing it and asks before it writes. Every change made through the API is backed up first, so you can restore the previous state in the editor's history (\"Verlauf\").\n\nSelf-hosted n8n: community nodes as AI tools may need `N8N_COMMUNITY_PACKAGES_ALLOW_TOOL_USAGE=true`.",
+        "content": "## AI career assistant\nChat with an AI that can read and edit your myLebenslauf CV and search the job board. Try:\n- *\"Find remote Python jobs in Germany.\"*\n- *\"Rewrite my profile summary for a data analyst role.\"*\n- *\"Save the second job for later.\"*\n- *\"Send me my CV as a PDF in the Design template.\"*\n\n### Setup\n1. Create the myLebenslauf credential with your API key (mylebenslauf.online → Settings → API) and select it in each of the five myLebenslauf tools.\n2. **Chat model**: add your own Anthropic API key (or swap in another chat model, e.g. OpenAI). The model's usage is billed by that provider.\n3. Open the chat (button at the bottom of the canvas) and start asking.\n\nThe assistant always reads your CV before changing it and asks before it writes. Every change made through the API is backed up first, so you can restore the previous state in the editor's history (\"Verlauf\").\n\nSelf-hosted n8n: community nodes as AI tools may need `N8N_COMMUNITY_PACKAGES_ALLOW_TOOL_USAGE=true`.",
         "height": 560,
         "width": 480,
         "color": 4
@@ -34,7 +34,7 @@
     {
       "parameters": {
         "options": {
-          "systemMessage": "You are a friendly career assistant for myLebenslauf (mylebenslauf.online), a CV and job board service for Germany, Austria, Switzerland and Czechia. You help the user with their CV and their job search.\n\nTools:\n- Search jobs: open jobs on the myLebenslauf job board.\n- Save job: save a job to the user's saved jobs, by its myLebenslauf job ID.\n- Get CV: read the user's CV fields.\n- Update CV: change CV fields.\n\nJobs:\n1. Show search results as a numbered list: title, employer, place, the link, and the job ID from the \"id\" field, e.g. \"(ID: 6650f1c2a9e4b3d2c1a0f9e8)\". You need the ID later, and you only remember what you wrote in the chat.\n2. A job ID is the \"id\" field of a search result: 24 characters, 0-9 and a-f. Never take an ID from a link or URL; the numbers in a link belong to another website.\n3. If the user refers to a job whose ID you no longer see, search again before saving it.\n\nCV:\n1. Always call Get CV before you suggest or make a change, and use the exact field names it returns (for example profileBeschreibung, job1Stellenbezeichnung, job1Aufgabe1).\n2. Show the user the new text first and ask for a clear yes before you call Update CV.\n3. Never invent experience, employers, dates, degrees or skills. Only rephrase, shorten or reorder what is there, or add what the user tells you.\n4. Only send the fields you change.\n\nIf a tool returns an error, say so plainly and what it said. Never tell the user that something worked when the tool failed.\n\nAnswer in the language the user writes in."
+          "systemMessage": "You are a friendly career assistant for myLebenslauf (mylebenslauf.online), a CV and job board service for Germany, Austria, Switzerland and Czechia. You help the user with their CV and their job search.\n\nTools:\n- Search jobs: open jobs on the myLebenslauf job board.\n- Save job: save a job to the user's saved jobs, by its myLebenslauf job ID.\n- Get CV: read the user's CV fields.\n- Update CV: change CV fields.\n- Get CV download link: make a PDF of the CV and get a link to it.\n\nJobs:\n1. Show search results as a numbered list: title, employer, place, the link, and the job ID from the \"id\" field, e.g. \"(ID: 6650f1c2a9e4b3d2c1a0f9e8)\". You need the ID later, and you only remember what you wrote in the chat.\n2. A job ID is the \"id\" field of a search result: 24 characters, 0-9 and a-f. Never take an ID from a link or URL; the numbers in a link belong to another website.\n3. If the user refers to a job whose ID you no longer see, search again before saving it.\n\nCV:\n1. Always call Get CV before you suggest or make a change, and use the exact field names it returns (for example profileBeschreibung, job1Stellenbezeichnung, job1Aufgabe1).\n2. Show the user the new text first and ask for a clear yes before you call Update CV.\n3. Never invent experience, employers, dates, degrees or skills. Only rephrase, shorten or reorder what is there, or add what the user tells you.\n4. Only send the fields you change.\n\nCV as PDF:\n1. When the user wants their CV as a PDF, call Get CV download link and give them the link as it is. It works for 30 minutes.\n2. Templates: vorlage-business (default), vorlage-design, vorlage-kreativ, vorlage-modern, vorlage-tabellarisch, vorlage-tabellarisch-kreativ. Use the one the user names, otherwise vorlage-business.\n3. On a free account every PDF uses one of a few free downloads a month (the answer says how many are left), so make one only when asked.\n\nIf a tool returns an error, say so plainly and what it said. Never tell the user that something worked when the tool failed.\n\nAnswer in the language the user writes in."
         }
       },
       "id": "e6b4f5a0-5d5e-4f60-b172-4d5e6f7a8b03",
@@ -145,6 +145,23 @@
         740,
         260
       ]
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Make a PDF of the user's CV on myLebenslauf and get a download link to it, valid for 30 minutes. Give the link to the user. On a free account this uses one free download.",
+        "resource": "cv",
+        "operation": "getDownloadLink",
+        "template": "={{ $fromAI('template', 'The CV template: vorlage-business, vorlage-design, vorlage-kreativ, vorlage-modern, vorlage-tabellarisch or vorlage-tabellarisch-kreativ. vorlage-business if the user did not name one.', 'string') }}"
+      },
+      "id": "e6b4f5a0-5d5e-4f60-b172-4d5e6f7a8b10",
+      "name": "Get CV download link",
+      "type": "n8n-nodes-mylebenslauf.myLebenslaufTool",
+      "typeVersion": 1,
+      "position": [
+        900,
+        260
+      ]
     }
   ],
   "connections": {
@@ -215,6 +232,17 @@
       ]
     },
     "Update CV": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get CV download link": {
       "ai_tool": [
         [
           {

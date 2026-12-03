@@ -319,6 +319,23 @@ async function liveChecks(env) {
 		assert.ok(/\.pdf$/.test(item.json.fileName), item.json.fileName);
 		assert.strictEqual(typeof item.json.freeDownloadsLeft, 'number');
 	});
+	await check('CV > Get Download Link: a link that serves the PDF, opened twice', async () => {
+		// The Premium account: the free one's quota is counted on by the checks below.
+		const [item] = await runAction(action, premium, {
+			resource: 'cv',
+			operation: 'getDownloadLink',
+			template: 'vorlage-business',
+		});
+		assert.ok(/\/mcp\/download\/[0-9a-f-]{36}\/.+\.pdf$/.test(item.json.url), item.json.url);
+		assert.ok(Date.parse(item.json.expiresAt) > Date.now());
+		// The link names the production host; the throwaway server answers the same path.
+		const local = premium.baseUrl.replace(/\/+$/, '') + new URL(item.json.url).pathname;
+		for (let n = 0; n < 2; n++) {
+			const res = await fetch(local);
+			assert.strictEqual(res.status, 200);
+			assert.ok(Buffer.from(await res.arrayBuffer()).toString().startsWith('%PDF'));
+		}
+	});
 	await check(
 		"Application > Download PDF is Premium only: the binary request's error still carries the API code",
 		async () => {

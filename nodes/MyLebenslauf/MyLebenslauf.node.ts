@@ -209,6 +209,22 @@ async function run(
 				template,
 			});
 		}
+		case 'cv.getDownloadLink':
+		case 'coverLetter.getDownloadLink': {
+			// The PDF as a 30-minute link instead of a file: for an AI agent's chat or a message, which can
+			// show a link but not a file. Made (and counted) once, here; the link can be opened repeatedly.
+			const template = this.getNodeParameter('template', i) as string;
+			return one(
+				await apiRequest.call(
+					this,
+					'POST',
+					resource === 'cv' ? '/cv/pdf-link' : '/cover-letter/pdf-link',
+					{ template },
+					undefined,
+					i,
+				),
+			);
+		}
 
 		case 'application.downloadPdf': {
 			const options = this.getNodeParameter('options', i, {}) as IDataObject;

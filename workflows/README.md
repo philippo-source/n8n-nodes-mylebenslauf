@@ -13,7 +13,7 @@ from mylebenslauf.online → Settings → API.
 | [`02-instant-job-alert-telegram.json`](02-instant-job-alert-telegram.json) | Each new job matching your search as a Telegram message with a link to the ad. | A Telegram bot |
 | [`03-job-tracker-google-sheets.json`](03-job-tracker-google-sheets.json) | Each new matching job as a row in a Google Sheet, with Status and Notes columns for your applications. | Google Sheets |
 | [`04-ai-application-for-new-jobs.json`](04-ai-application-for-new-jobs.json) | For each new matching job, the AI tailors your CV and cover letter and emails you the full application PDF to check before you send it. | Gmail, myLebenslauf Premium |
-| [`05-ai-career-assistant-chat.json`](05-ai-career-assistant-chat.json) | A chat assistant that searches jobs, saves them, reads your CV and edits it on request. | An LLM API key (Anthropic by default) |
+| [`05-ai-career-assistant-chat.json`](05-ai-career-assistant-chat.json) | A chat assistant that searches jobs, saves them, reads your CV, edits it on request and hands you a PDF download link. | An LLM API key (Anthropic by default) |
 
 ## Notes
 

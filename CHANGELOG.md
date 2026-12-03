@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- CV and Cover Letter: **Get Download Link**. Makes the PDF and returns a link to it, valid for 30 minutes,
+  for places that can show a link but not a file (an AI agent's chat, a message). Needs the myLebenslauf
+  API from 2026-12-03 on.
+
 ## 0.1.1
 
 - Icon: white sheets in n8n's dark theme too (the dark variant's grey sheets nearly vanished on the

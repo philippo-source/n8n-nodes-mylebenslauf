@@ -301,6 +301,12 @@ export const properties: INodeProperties[] = [
 				action: 'Get the cover letter',
 			},
 			{
+				name: 'Get Download Link',
+				value: 'getDownloadLink',
+				description: 'Create the cover letter PDF and get a link to it, valid for 30 minutes',
+				action: 'Get a cover letter download link',
+			},
+			{
 				name: 'Save Version',
 				value: 'saveVersion',
 				description: 'Save the cover letter as a named version',
@@ -329,6 +335,12 @@ export const properties: INodeProperties[] = [
 				action: 'Download the CV PDF',
 			},
 			{ name: 'Get', value: 'get', description: 'Get the CV fields', action: 'Get the CV' },
+			{
+				name: 'Get Download Link',
+				value: 'getDownloadLink',
+				description: 'Create the CV PDF and get a link to it, valid for 30 minutes',
+				action: 'Get a CV download link',
+			},
 			{
 				name: 'Save Version',
 				value: 'saveVersion',
@@ -424,7 +436,7 @@ export const properties: INodeProperties[] = [
 		type: 'options',
 		default: 'vorlage-business',
 		options: CV_TEMPLATES,
-		displayOptions: show(['cv'], ['downloadPdf']),
+		displayOptions: show(['cv'], ['downloadPdf', 'getDownloadLink']),
 	},
 	{
 		displayName: 'Template',
@@ -432,7 +444,7 @@ export const properties: INodeProperties[] = [
 		type: 'options',
 		default: 'anschreiben-business',
 		options: COVER_LETTER_TEMPLATES,
-		displayOptions: show(['coverLetter'], ['downloadPdf']),
+		displayOptions: show(['coverLetter'], ['downloadPdf', 'getDownloadLink']),
 	},
 	binaryProperty(
 		['cv', 'coverLetter'],

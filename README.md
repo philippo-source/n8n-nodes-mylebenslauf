@@ -27,8 +27,8 @@ community nodes documentation. The package name is `n8n-nodes-mylebenslauf`.
 | Resource | Operations |
 |---|---|
 | Account | Get (account type, Premium end, free PDF downloads left) |
-| CV | Get, Update, Save Version, Download PDF |
-| Cover Letter | Get, Update, Save Version, Download PDF |
+| CV | Get, Update, Save Version, Download PDF, Get Download Link |
+| Cover Letter | Get, Update, Save Version, Download PDF, Get Download Link |
 | Application | Download PDF (cover letter, CV and attachments in one file; Premium) |
 | Attachment | Get Many, Upload (a PDF from a binary property), Delete |
 | Job | Search, Save, Get Many Saved, Remove From Saved, Apply With AI (Premium) |
@@ -48,6 +48,9 @@ Notes:
   fields are returned as `ignored` instead of failing the item.
 - **Download PDF** puts the file in a binary property (`data` by default). Free accounts have a monthly
   number of free downloads; the output includes `freeDownloadsLeft`.
+- **Get Download Link** makes the same PDF and returns a link to it instead of the file, valid for 30
+  minutes, for places that can show a link but not a file (an AI agent's chat, a Slack message). The free
+  download is counted once, when the link is made; the link can be opened as often as needed.
 - **Apply With AI** tailors your CV and cover letter to one job and makes the application PDF. It runs in
   the background; by default the node waits for it (up to five minutes) and returns the PDF. Turn off
   *Wait for Completion* to get the task right away and fetch it later with *AI Application > Get*.
