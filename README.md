@@ -81,6 +81,10 @@ Some ideas:
 - **Apply in one go:** myLebenslauf Trigger → filter → *Job > Apply With AI* → review the PDF yourself before
   sending it anywhere. The AI only rewrites what is already in your CV; it never adds jobs or titles.
 
+**Ready-made workflows** to import: a daily job digest by email, job alerts on Telegram, a job tracker in
+Google Sheets, AI applications for new jobs, and an AI chat assistant for your CV. See
+[`workflows/`](https://github.com/philippo-source/n8n-nodes-mylebenslauf/tree/main/workflows).
+
 ## Resources
 
 - [n8n community nodes documentation](https://docs.n8n.io/integrations/#community-nodes)

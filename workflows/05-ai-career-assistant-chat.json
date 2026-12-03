@@ -1,0 +1,236 @@
+{
+  "name": "AI career assistant for your CV and job search (myLebenslauf)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## AI career assistant\nChat with an AI that can read and edit your myLebenslauf CV and search the job board. Try:\n- *\"Find remote Python jobs in Germany.\"*\n- *\"Rewrite my profile summary for a data analyst role.\"*\n- *\"Save the second job for later.\"*\n\n### Setup\n1. Create the myLebenslauf credential with your API key (mylebenslauf.online → Settings → API) and select it in the four myLebenslauf tools.\n2. **Chat model**: add your own Anthropic API key (or swap in another chat model, e.g. OpenAI). The model's usage is billed by that provider.\n3. Open the chat (button at the bottom of the canvas) and start asking.\n\nThe assistant always reads your CV before changing it and asks before it writes. Every change made through the API is backed up first, so you can restore the previous state in the editor's history (\"Verlauf\").\n\nSelf-hosted n8n: community nodes as AI tools may need `N8N_COMMUNITY_PACKAGES_ALLOW_TOOL_USAGE=true`.",
+        "height": 560,
+        "width": 480,
+        "color": 4
+      },
+      "id": "e6b4f5a0-5d5e-4f60-b172-4d5e6f7a8b01",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -620,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "e6b4f5a0-5d5e-4f60-b172-4d5e6f7a8b02",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "3f9a1c2e-4b5d-4e6f-8a7b-9c0d1e2f3a02"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a friendly career assistant for myLebenslauf (mylebenslauf.online), a CV and job board service for Germany, Austria, Switzerland and Czechia. You help the user with their CV and their job search.\n\nTools:\n- Search jobs: open jobs on the myLebenslauf job board. Show results as a short list: title, employer, place, and the link.\n- Save job: save a job (by its id from a search) to the user's saved jobs.\n- Get CV: read the user's CV fields.\n- Update CV: change CV fields.\n\nRules for the CV:\n1. Always call Get CV before you suggest or make a change, and use the exact field names it returns (for example profileBeschreibung, job1Stellenbezeichnung, job1Aufgabe1).\n2. Show the user the new text first and ask for a clear yes before you call Update CV.\n3. Never invent experience, employers, dates, degrees or skills. Only rephrase, shorten or reorder what is there, or add what the user tells you.\n4. Only send the fields you change.\n\nAnswer in the language the user writes in."
+        }
+      },
+      "id": "e6b4f5a0-5d5e-4f60-b172-4d5e6f7a8b03",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "e6b4f5a0-5d5e-4f60-b172-4d5e6f7a8b04",
+      "name": "Anthropic Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        -60,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 20
+      },
+      "id": "e6b4f5a0-5d5e-4f60-b172-4d5e6f7a8b05",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        100,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Search open jobs on the myLebenslauf job board (Germany, Austria, Switzerland, Czechia), newest first. Returns id, title, employer, place, country, workplace, posted date, excerpt and url for each job.",
+        "resource": "job",
+        "operation": "search",
+        "query": "={{ $fromAI('query', 'Words in the job title or the company name, e.g. product manager', 'string') }}",
+        "filters": {
+          "country": "={{ $fromAI('country', 'Two-letter country code DE, AT, CH or CZ; empty string for any country', 'string') }}",
+          "place": "={{ $fromAI('place', 'City or region, e.g. Berlin; empty string for anywhere', 'string') }}",
+          "workplace": "={{ $fromAI('workplace', 'remote, hybrid or onsite; empty string for any', 'string') }}"
+        },
+        "limit": 10
+      },
+      "id": "e6b4f5a0-5d5e-4f60-b172-4d5e6f7a8b06",
+      "name": "Search jobs",
+      "type": "n8n-nodes-mylebenslauf.myLebenslaufTool",
+      "typeVersion": 1,
+      "position": [
+        260,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Save a job to the user's saved jobs on myLebenslauf, by the job id from Search jobs.",
+        "resource": "job",
+        "operation": "save",
+        "jobId": "={{ $fromAI('jobId', 'The id of the job, from Search jobs', 'string') }}"
+      },
+      "id": "e6b4f5a0-5d5e-4f60-b172-4d5e6f7a8b07",
+      "name": "Save job",
+      "type": "n8n-nodes-mylebenslauf.myLebenslaufTool",
+      "typeVersion": 1,
+      "position": [
+        420,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Read the user's CV on myLebenslauf: every field by its stored name (profile summary, jobs with their tasks, education, skills, languages, contact details).",
+        "resource": "cv",
+        "operation": "get"
+      },
+      "id": "e6b4f5a0-5d5e-4f60-b172-4d5e6f7a8b08",
+      "name": "Get CV",
+      "type": "n8n-nodes-mylebenslauf.myLebenslaufTool",
+      "typeVersion": 1,
+      "position": [
+        580,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Change fields of the user's CV on myLebenslauf. Only after Get CV and after the user agreed. The previous state is backed up automatically.",
+        "resource": "cv",
+        "operation": "update",
+        "fieldsMode": "json",
+        "fieldsJson": "={{ $fromAI('fields', 'A JSON object of CV field name to new value, using the exact field names from Get CV, e.g. {\"profileBeschreibung\": \"...\"}. Only the fields to change.', 'json') }}"
+      },
+      "id": "e6b4f5a0-5d5e-4f60-b172-4d5e6f7a8b09",
+      "name": "Update CV",
+      "type": "n8n-nodes-mylebenslauf.myLebenslaufTool",
+      "typeVersion": 1,
+      "position": [
+        740,
+        260
+      ]
+    }
+  ],
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search jobs": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save job": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get CV": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update CV": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "name": "Job tracker in Google Sheets (myLebenslauf)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Job tracker in Google Sheets\nEvery new job that matches your search becomes a row in your sheet. Track where you applied in the *Status* and *Notes* columns.\n\n### Setup\n1. Create a Google Sheet with a tab named **Jobs** and this header row:\n   `Job ID | Found | Title | Employer | Place | Country | Workplace | Link | Status | Notes`\n2. **New job**: create the myLebenslauf credential with your API key (mylebenslauf.online → Settings → API), then enter your search words and filters (or pick a saved search).\n3. **Add to sheet**: connect Google Sheets and choose your sheet.\n4. Activate the workflow.\n\nNew rows start with the status *new*; the workflow never touches *Status* or *Notes* afterwards.",
+        "height": 440,
+        "width": 460,
+        "color": 4
+      },
+      "id": "c4f2d3e0-3b3c-4d4e-9f50-2b3c4d5e6f01",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-560, -220]
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [{ "mode": "everyHour" }]
+        },
+        "source": "search",
+        "query": "software engineer",
+        "filters": {
+          "country": "CH"
+        }
+      },
+      "id": "c4f2d3e0-3b3c-4d4e-9f50-2b3c4d5e6f02",
+      "name": "New job",
+      "type": "n8n-nodes-mylebenslauf.myLebenslaufTrigger",
+      "typeVersion": 1,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Jobs"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Job ID": "={{ $json.id }}",
+            "Found": "={{ $now.toFormat('yyyy-MM-dd') }}",
+            "Title": "={{ $json.title }}",
+            "Employer": "={{ $json.employer }}",
+            "Place": "={{ $json.place }}",
+            "Country": "={{ $json.country }}",
+            "Workplace": "={{ $json.workplace }}",
+            "Link": "={{ $json.url }}",
+            "Status": "new"
+          },
+          "matchingColumns": [],
+          "schema": [
+            { "id": "Job ID", "displayName": "Job ID", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "Found", "displayName": "Found", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "Title", "displayName": "Title", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "Employer", "displayName": "Employer", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "Place", "displayName": "Place", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "Country", "displayName": "Country", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "Workplace", "displayName": "Workplace", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "Link", "displayName": "Link", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "Status", "displayName": "Status", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "Notes", "displayName": "Notes", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true, "removed": true }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c4f2d3e0-3b3c-4d4e-9f50-2b3c4d5e6f03",
+      "name": "Add to sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [240, 0]
+    }
+  ],
+  "connections": {
+    "New job": {
+      "main": [[{ "node": "Add to sheet", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

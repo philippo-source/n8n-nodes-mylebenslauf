@@ -1,0 +1,99 @@
+{
+  "name": "New job → AI application → your inbox (myLebenslauf Premium)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## New job → AI application → your inbox\nWhen a job matching your search appears, myLebenslauf's AI tailors your CV and cover letter to the ad and builds the full application PDF (cover letter, CV, attachments). It lands in your inbox, so you can check it before you send it.\n\n**Needs myLebenslauf Premium.** Up to 5 AI applications a day per account.\n\n### Setup\n1. **New job**: create the myLebenslauf credential with your API key (mylebenslauf.online → Settings → API). Make the search narrow, or pick a saved search: every new match gets an application.\n2. **Apply with AI**: choose the language of the application.\n3. **Send to me**: connect Gmail and put your own address in *To*.\n4. Activate the workflow.\n\nYour CV and cover letter in myLebenslauf are updated by each run. The version before every run is kept in the editor's history (\"Verlauf\"), and each application is saved as a version named after the job.",
+        "height": 520,
+        "width": 480,
+        "color": 4
+      },
+      "id": "d5a3e4f0-4c4d-4e5f-a061-3c4d5e6f7a01",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-600, -240]
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [{ "mode": "everyHour" }]
+        },
+        "source": "search",
+        "query": "marketing manager",
+        "filters": {
+          "country": "DE",
+          "place": "Berlin"
+        }
+      },
+      "id": "d5a3e4f0-4c4d-4e5f-a061-3c4d5e6f7a02",
+      "name": "New job",
+      "type": "n8n-nodes-mylebenslauf.myLebenslaufTrigger",
+      "typeVersion": 1,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "maxItems": 3
+      },
+      "id": "d5a3e4f0-4c4d-4e5f-a061-3c4d5e6f7a03",
+      "name": "At most 3 per check",
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [220, 0]
+    },
+    {
+      "parameters": {
+        "resource": "job",
+        "operation": "applyWithAi",
+        "jobId": "={{ $json.id }}",
+        "language": "de",
+        "waitForCompletion": true,
+        "binaryPropertyName": "application"
+      },
+      "id": "d5a3e4f0-4c4d-4e5f-a061-3c4d5e6f7a04",
+      "name": "Apply with AI",
+      "type": "n8n-nodes-mylebenslauf.myLebenslauf",
+      "typeVersion": 1,
+      "position": [440, 0]
+    },
+    {
+      "parameters": {
+        "sendTo": "you@example.com",
+        "subject": "=Application ready: {{ $('At most 3 per check').item.json.title }} – {{ $('At most 3 per check').item.json.employer }}",
+        "emailType": "html",
+        "message": "=<div style=\"font-family:Arial,sans-serif;max-width:640px\">\n<p>Your application for <b>{{ $('At most 3 per check').item.json.title }}</b> at <b>{{ $('At most 3 per check').item.json.employer }}</b> is attached.</p>\n<p>Read it once, then send it: <a href=\"{{ $('At most 3 per check').item.json.url }}\">open the job ad</a>.</p>\n<p>To change something, open your CV or cover letter in <a href=\"https://mylebenslauf.online\">myLebenslauf</a>. The version for this job is in the history (\"Verlauf\").</p>\n</div>",
+        "options": {
+          "appendAttribution": false,
+          "attachmentsUi": {
+            "attachmentsBinary": [{ "property": "application" }]
+          }
+        }
+      },
+      "id": "d5a3e4f0-4c4d-4e5f-a061-3c4d5e6f7a05",
+      "name": "Send to me",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [660, 0],
+      "webhookId": "7e2b5c1a-8d4f-4f6a-9b3c-1d2e3f4a5b05"
+    }
+  ],
+  "connections": {
+    "New job": {
+      "main": [[{ "node": "At most 3 per check", "type": "main", "index": 0 }]]
+    },
+    "At most 3 per check": {
+      "main": [[{ "node": "Apply with AI", "type": "main", "index": 0 }]]
+    },
+    "Apply with AI": {
+      "main": [[{ "node": "Send to me", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
