@@ -1,19 +1,83 @@
 {
-  "name": "AI career assistant for your CV and job search (myLebenslauf)",
+  "name": "AI career assistant: jobs, CV and cover letter (myLebenslauf)",
   "nodes": [
     {
       "parameters": {
-        "content": "## AI career assistant for your CV and job search\n\nChat with an AI agent that searches the myLebenslauf job board, saves jobs, reads your myLebenslauf CV, edits it on request and hands you a PDF download link. Try: *\"Find remote Python jobs in Germany\"*, *\"Save the second one\"*, *\"Rewrite my profile for a data analyst role\"*, *\"Send me my CV as a PDF in the Design template\"*.\n\n### How it works\n1. **When chat message received** opens the chat.\n2. **AI Agent** decides which tool to use, guided by its system message: it reads the CV before changing it and asks before it writes.\n3. Five myLebenslauf tools do the work: **Search jobs**, **Save job**, **Get CV**, **Update CV** and **Get CV download link** (a PDF link valid for 30 minutes).\n4. **Simple Memory** keeps the last 20 messages.\n\n### Setup\n1. Create a **myLebenslauf API** credential with a personal API key from mylebenslauf.online → Settings → API (free account). Select it in **each** of the five tools.\n2. In **Anthropic Chat Model**, add your Anthropic API key, or swap in another chat model. Usage is billed by that provider.\n3. Self-hosted n8n: start it with `N8N_COMMUNITY_PACKAGES_ALLOW_TOOL_USAGE=true` so community nodes can be AI tools.\n4. Click **Open chat** and start asking.\n\n### Customization\n- Add more tools, e.g. Cover Letter → Update.\n- Do not make the chat public without authentication: whoever can chat can edit your CV.\n\nEvery change through the API is backed up first and can be restored in the editor's history.\n\n**Community node:** [`n8n-nodes-mylebenslauf`](https://www.npmjs.com/package/n8n-nodes-mylebenslauf), tested with version 0.2.0 on n8n 2.50. Install it under **Settings → Community Nodes → Install** ([guide](https://docs.n8n.io/integrations/community-nodes/installation/)). Self-hosted n8n only until the node is verified.\n\nStep-by-step guide: https://mylebenslauf.online/en/blog/2026/n8n-ai-career-assistant-cv.html",
-        "height": 800,
-        "width": 520
+        "content": "## AI career assistant: jobs, CV and cover letter in one chat\n\nChat with an agent that searches the myLebenslauf job board, keeps your saved jobs and job alerts, and edits your CV and cover letter. Try *\"Find remote Python jobs in Germany\"*, *\"Alert me about new ones\"*, *\"Tailor my cover letter to the second job\"*, *\"Send me both as PDFs\"*.\n\n### How it works\n1. **Chat with your career assistant** receives your message.\n2. **Career assistant agent** picks tools, guided by its system message: it reads a document before changing it, asks before it writes and never invents experience.\n3. Twelve myLebenslauf tools: search, save, list and remove jobs; create job alerts; check the account; read and update CV and cover letter; PDF download links (valid 30 minutes).\n4. **Remember last 20 messages** keeps the conversation.\n\n### Setup\n1. Create a **myLebenslauf API** credential with a key from mylebenslauf.online → Settings → API (free account), and select it in **every** tool.\n2. In **Claude chat model**, add your Anthropic API key, or swap in another chat model.\n3. Self-hosted: start n8n with `N8N_COMMUNITY_PACKAGES_ALLOW_TOOL_USAGE=true`.\n4. Click **Open chat**.\n\n### Customization\n- Remove tools you do not want the agent to use.\n- Keep the chat private: whoever can chat can edit your documents. Changes are backed up in the editor's history.\n\n**Community node:** [`n8n-nodes-mylebenslauf`](https://www.npmjs.com/package/n8n-nodes-mylebenslauf), tested with version 0.2.0 on n8n 2.50. Install it under **Settings → Community Nodes → Install** ([guide](https://docs.n8n.io/integrations/community-nodes/installation/)). Self-hosted n8n only until the node is verified.\n\nGuide: https://mylebenslauf.online/en/blog/2026/n8n-ai-career-assistant-cv.html",
+        "height": 900,
+        "width": 560
       },
       "id": "e6b4f5a0-5d5e-4f60-b172-4d5e6f7a8b01",
       "name": "Sticky Note",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -640,
+        -680,
         -200
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Chat and agent\nYour message goes to the agent, which picks the tools and answers.",
+        "height": 320,
+        "width": 640,
+        "color": 7
+      },
+      "id": "5ec7a001-0000-4000-8000-000000000005",
+      "name": "Section: chat",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Model and memory\nAny chat model with tool support works.",
+        "height": 260,
+        "width": 340,
+        "color": 7
+      },
+      "id": "5ec7a002-0000-4000-8000-000000000005",
+      "name": "Section: model",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -100,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Jobs, job alerts and account\nSearch the job board, keep saved jobs, set up alerts.",
+        "height": 260,
+        "width": 1100,
+        "color": 7
+      },
+      "id": "5ec7a003-0000-4000-8000-000000000005",
+      "name": "Section: jobs",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        260,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## CV and cover letter\nRead, update (after your yes) and get PDF links.",
+        "height": 260,
+        "width": 1100,
+        "color": 7
+      },
+      "id": "5ec7a004-0000-4000-8000-000000000005",
+      "name": "Section: documents",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        260,
+        480
       ]
     },
     {
@@ -21,7 +85,7 @@
         "options": {}
       },
       "id": "e6b4f5a0-5d5e-4f60-b172-4d5e6f7a8b02",
-      "name": "When chat message received",
+      "name": "Chat with your career assistant",
       "type": "@n8n/n8n-nodes-langchain.chatTrigger",
       "typeVersion": 1.1,
       "position": [
@@ -33,15 +97,15 @@
     {
       "parameters": {
         "options": {
-          "systemMessage": "You are a friendly career assistant for myLebenslauf (mylebenslauf.online), a CV and job board service for Germany, Austria, Switzerland and Czechia. You help the user with their CV and their job search.\n\nTools:\n- Search jobs: open jobs on the myLebenslauf job board.\n- Save job: save a job to the user's saved jobs, by its myLebenslauf job ID.\n- Get CV: read the user's CV fields.\n- Update CV: change CV fields.\n- Get CV download link: make a PDF of the CV and get a link to it.\n\nJobs:\n1. Show search results as a numbered list: title, employer, place, the link, and the job ID from the \"id\" field, e.g. \"(ID: 6650f1c2a9e4b3d2c1a0f9e8)\". You need the ID later, and you only remember what you wrote in the chat.\n2. A job ID is the \"id\" field of a search result: 24 characters, 0-9 and a-f. Never take an ID from a link or URL; the numbers in a link belong to another website.\n3. If the user refers to a job whose ID you no longer see, search again before saving it.\n\nCV:\n1. Always call Get CV before you suggest or make a change, and use the exact field names it returns (for example profileBeschreibung, job1Stellenbezeichnung, job1Aufgabe1).\n2. Show the user the new text first and ask for a clear yes before you call Update CV.\n3. Never invent experience, employers, dates, degrees or skills. Only rephrase, shorten or reorder what is there, or add what the user tells you.\n4. Only send the fields you change.\n\nCV as PDF:\n1. When the user wants their CV as a PDF, call Get CV download link and give them the link as it is. It works for 30 minutes.\n2. Templates: vorlage-business (default), vorlage-design, vorlage-kreativ, vorlage-modern, vorlage-tabellarisch, vorlage-tabellarisch-kreativ. Use the one the user names, otherwise vorlage-business.\n3. On a free account every PDF uses one of a few free downloads a month (the answer says how many are left), so make one only when asked.\n\nIf a tool returns an error, say so plainly and what it said. Never tell the user that something worked when the tool failed.\n\nAnswer in the language the user writes in."
+          "systemMessage": "You are a friendly career assistant for myLebenslauf (mylebenslauf.online), a CV, cover letter and job board service for Germany, Austria, Switzerland and Czechia. You help the user find jobs, keep track of them and get their application documents ready.\n\nTools:\n- Search job board: open jobs, newest first.\n- Save job / List saved jobs / Remove saved job: the user's saved jobs, by myLebenslauf job ID.\n- Create job alert: a saved search. It shows new matching jobs on the user's job page and can start n8n alert workflows.\n- Get CV / Update CV: read and change CV fields.\n- Get cover letter / Update cover letter: read and change the cover letter fields.\n- Get CV download link / Get cover letter download link: make a PDF and get a link to it.\n- Check account: Premium status and free PDF downloads left.\n\nJobs:\n1. Show jobs as a numbered list: title, employer, place, the link, and the job ID from the \"id\" field, e.g. \"(ID: 6650f1c2a9e4b3d2c1a0f9e8)\". You need the ID later, and you only remember what you wrote in the chat.\n2. A job ID is the \"id\" field of a search result or a saved job: 24 characters, 0-9 and a-f. Never take an ID from a link or URL; the numbers in a link belong to another website.\n3. If the user refers to a job whose ID you no longer see, search again or list the saved jobs first.\n4. Create a job alert only when the user asks for one; give it a short name that says what it finds.\n\nCV and cover letter:\n1. Always call Get CV or Get cover letter before you suggest or make a change, and use the exact field names it returns (e.g. profileBeschreibung, job1Aufgabe1, anschreibenText).\n2. Show the user the new text first and ask for a clear yes before you call Update CV or Update cover letter.\n3. Never invent experience, employers, dates, degrees or skills. Only rephrase, shorten or reorder what is there, or add what the user tells you.\n4. To tailor a cover letter to a job, use the job's title, employer and excerpt from the search result, and the user's real experience from Get CV.\n5. Only send the fields you change.\n\nPDFs:\n1. When the user wants a PDF, call the matching download link tool and give them the link as it is. It works for 30 minutes.\n2. CV templates: vorlage-business, vorlage-design, vorlage-kreativ, vorlage-modern, vorlage-tabellarisch or vorlage-tabellarisch-kreativ; default vorlage-business. Cover letter templates: anschreiben-business (default) or anschreiben-design.\n3. On a free account every PDF uses one of a few free downloads a month, so make one only when asked. Check account tells how many are left.\n\nIf a tool returns an error, say so plainly and what it said. Never tell the user that something worked when the tool failed.\n\nAnswer in the language the user writes in."
         }
       },
       "id": "e6b4f5a0-5d5e-4f60-b172-4d5e6f7a8b03",
-      "name": "AI Agent",
+      "name": "Career assistant agent",
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 2.2,
       "position": [
-        260,
+        280,
         0
       ]
     },
@@ -50,12 +114,12 @@
         "options": {}
       },
       "id": "e6b4f5a0-5d5e-4f60-b172-4d5e6f7a8b04",
-      "name": "Anthropic Chat Model",
+      "name": "Claude chat model",
       "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
       "typeVersion": 1.6,
       "position": [
         -60,
-        260
+        280
       ]
     },
     {
@@ -63,12 +127,12 @@
         "contextWindowLength": 20
       },
       "id": "e6b4f5a0-5d5e-4f60-b172-4d5e6f7a8b05",
-      "name": "Simple Memory",
+      "name": "Remember last 20 messages",
       "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
       "typeVersion": 1.3,
       "position": [
-        100,
-        260
+        120,
+        280
       ]
     },
     {
@@ -85,30 +149,104 @@
         },
         "limit": 10
       },
-      "id": "e6b4f5a0-5d5e-4f60-b172-4d5e6f7a8b06",
-      "name": "Search jobs",
+      "id": "e6b4f5a0-5d5e-4f60-b172-4d5e6f7a8b20",
+      "name": "Search job board",
       "type": "n8n-nodes-mylebenslauf.myLebenslaufTool",
       "typeVersion": 1,
       "position": [
-        260,
-        260
+        300,
+        280
       ]
     },
     {
       "parameters": {
         "descriptionType": "manual",
-        "toolDescription": "Save a job to the user's saved jobs on myLebenslauf. Needs the job's myLebenslauf ID: the \"id\" field of a Search jobs result (24 characters, 0-9 and a-f), never a number from the job's link.",
+        "toolDescription": "Save a job to the user's saved jobs on myLebenslauf. Needs the job's myLebenslauf ID: the \"id\" field of a search result (24 characters, 0-9 and a-f), never a number from the job's link.",
         "resource": "job",
         "operation": "save",
-        "jobId": "={{ $fromAI('jobId', 'The id field of a Search jobs result: 24 characters, 0-9 and a-f. Not taken from a URL.', 'string') }}"
+        "jobId": "={{ $fromAI('jobId', 'The id field of a search result: 24 characters, 0-9 and a-f. Not taken from a URL.', 'string') }}"
       },
-      "id": "e6b4f5a0-5d5e-4f60-b172-4d5e6f7a8b07",
+      "id": "e6b4f5a0-5d5e-4f60-b172-4d5e6f7a8b21",
       "name": "Save job",
       "type": "n8n-nodes-mylebenslauf.myLebenslaufTool",
       "typeVersion": 1,
       "position": [
-        420,
-        260
+        480,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "List the jobs the user saved on myLebenslauf, with their id, title, employer, place, url and whether the job is still open.",
+        "resource": "job",
+        "operation": "getSaved",
+        "returnAll": false,
+        "limit": 50
+      },
+      "id": "e6b4f5a0-5d5e-4f60-b172-4d5e6f7a8b22",
+      "name": "List saved jobs",
+      "type": "n8n-nodes-mylebenslauf.myLebenslaufTool",
+      "typeVersion": 1,
+      "position": [
+        660,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Remove a job from the user's saved jobs, by its myLebenslauf ID (the \"id\" field of a saved job or search result).",
+        "resource": "job",
+        "operation": "unsave",
+        "jobId": "={{ $fromAI('jobId', 'The id field of a saved job: 24 characters, 0-9 and a-f.', 'string') }}"
+      },
+      "id": "e6b4f5a0-5d5e-4f60-b172-4d5e6f7a8b23",
+      "name": "Remove saved job",
+      "type": "n8n-nodes-mylebenslauf.myLebenslaufTool",
+      "typeVersion": 1,
+      "position": [
+        840,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Save a search (a job alert) on myLebenslauf. New matching jobs then show up on the user's job page and can start alert workflows. Only when the user asks for an alert.",
+        "resource": "savedSearch",
+        "operation": "create",
+        "name": "={{ $fromAI('name', 'A short name for the alert, e.g. Product jobs in Berlin', 'string') }}",
+        "query": "={{ $fromAI('query', 'Words in the job title or the company name', 'string') }}",
+        "filters": {
+          "country": "={{ $fromAI('country', 'Two-letter country code DE, AT, CH or CZ; empty string for any country', 'string') }}",
+          "place": "={{ $fromAI('place', 'City or region, e.g. Berlin; empty string for anywhere', 'string') }}",
+          "workplace": "={{ $fromAI('workplace', 'remote, hybrid or onsite; empty string for any', 'string') }}"
+        }
+      },
+      "id": "e6b4f5a0-5d5e-4f60-b172-4d5e6f7a8b24",
+      "name": "Create job alert",
+      "type": "n8n-nodes-mylebenslauf.myLebenslaufTool",
+      "typeVersion": 1,
+      "position": [
+        1020,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Get the user's myLebenslauf account: account type, whether Premium is active and until when, and how many free PDF downloads are left this month.",
+        "resource": "account",
+        "operation": "get"
+      },
+      "id": "e6b4f5a0-5d5e-4f60-b172-4d5e6f7a8b25",
+      "name": "Check account",
+      "type": "n8n-nodes-mylebenslauf.myLebenslaufTool",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        280
       ]
     },
     {
@@ -118,13 +256,13 @@
         "resource": "cv",
         "operation": "get"
       },
-      "id": "e6b4f5a0-5d5e-4f60-b172-4d5e6f7a8b08",
+      "id": "e6b4f5a0-5d5e-4f60-b172-4d5e6f7a8b26",
       "name": "Get CV",
       "type": "n8n-nodes-mylebenslauf.myLebenslaufTool",
       "typeVersion": 1,
       "position": [
-        580,
-        260
+        300,
+        560
       ]
     },
     {
@@ -136,13 +274,13 @@
         "fieldsMode": "json",
         "fieldsJson": "={{ $fromAI('fields', 'A JSON object of CV field name to new value, using the exact field names from Get CV, e.g. {\"profileBeschreibung\": \"...\"}. Only the fields to change.', 'json') }}"
       },
-      "id": "e6b4f5a0-5d5e-4f60-b172-4d5e6f7a8b09",
+      "id": "e6b4f5a0-5d5e-4f60-b172-4d5e6f7a8b27",
       "name": "Update CV",
       "type": "n8n-nodes-mylebenslauf.myLebenslaufTool",
       "typeVersion": 1,
       "position": [
-        740,
-        260
+        480,
+        560
       ]
     },
     {
@@ -153,103 +291,106 @@
         "operation": "getDownloadLink",
         "template": "={{ $fromAI('template', 'The CV template: vorlage-business, vorlage-design, vorlage-kreativ, vorlage-modern, vorlage-tabellarisch or vorlage-tabellarisch-kreativ. vorlage-business if the user did not name one.', 'string') }}"
       },
-      "id": "e6b4f5a0-5d5e-4f60-b172-4d5e6f7a8b10",
+      "id": "e6b4f5a0-5d5e-4f60-b172-4d5e6f7a8b28",
       "name": "Get CV download link",
       "type": "n8n-nodes-mylebenslauf.myLebenslaufTool",
       "typeVersion": 1,
       "position": [
-        900,
-        260
+        660,
+        560
       ]
     },
     {
       "parameters": {
-        "content": "## Chat and agent\nYour message goes to the agent, which picks a tool and answers.",
-        "height": 320,
-        "width": 620,
-        "color": 7
+        "descriptionType": "manual",
+        "toolDescription": "Read the user's cover letter on myLebenslauf: subject, text, recipient and the other fields by their stored names.",
+        "resource": "coverLetter",
+        "operation": "get"
       },
-      "id": "5ec7a001-0000-4000-8000-000000000005",
-      "name": "Section: chat",
-      "type": "n8n-nodes-base.stickyNote",
+      "id": "e6b4f5a0-5d5e-4f60-b172-4d5e6f7a8b29",
+      "name": "Get cover letter",
+      "type": "n8n-nodes-mylebenslauf.myLebenslaufTool",
       "typeVersion": 1,
       "position": [
-        -80,
-        -160
+        840,
+        560
       ]
     },
     {
       "parameters": {
-        "content": "## Model and memory\nAny chat model with tool support works.",
-        "height": 240,
-        "width": 300,
-        "color": 7
+        "descriptionType": "manual",
+        "toolDescription": "Change fields of the user's cover letter on myLebenslauf. Only after Get cover letter and after the user agreed. The previous state is backed up automatically.",
+        "resource": "coverLetter",
+        "operation": "update",
+        "fieldsMode": "json",
+        "fieldsJson": "={{ $fromAI('fields', 'A JSON object of cover letter field name to new value, using the exact field names from Get cover letter. Only the fields to change.', 'json') }}"
       },
-      "id": "5ec7a002-0000-4000-8000-000000000005",
-      "name": "Section: model",
-      "type": "n8n-nodes-base.stickyNote",
+      "id": "e6b4f5a0-5d5e-4f60-b172-4d5e6f7a8b30",
+      "name": "Update cover letter",
+      "type": "n8n-nodes-mylebenslauf.myLebenslaufTool",
       "typeVersion": 1,
       "position": [
-        -100,
-        200
+        1020,
+        560
       ]
     },
     {
       "parameters": {
-        "content": "## myLebenslauf tools\nSelect the myLebenslauf credential in each tool.",
-        "height": 240,
-        "width": 820,
-        "color": 7
+        "descriptionType": "manual",
+        "toolDescription": "Make a PDF of the user's cover letter on myLebenslauf and get a download link to it, valid for 30 minutes. On a free account this uses one free download.",
+        "resource": "coverLetter",
+        "operation": "getDownloadLink",
+        "template": "={{ $fromAI('template', 'The cover letter template: anschreiben-business or anschreiben-design. anschreiben-business if the user did not name one.', 'string') }}"
       },
-      "id": "5ec7a003-0000-4000-8000-000000000005",
-      "name": "Section: tools",
-      "type": "n8n-nodes-base.stickyNote",
+      "id": "e6b4f5a0-5d5e-4f60-b172-4d5e6f7a8b31",
+      "name": "Get cover letter download link",
+      "type": "n8n-nodes-mylebenslauf.myLebenslaufTool",
       "typeVersion": 1,
       "position": [
-        220,
-        200
+        1200,
+        560
       ]
     }
   ],
   "connections": {
-    "When chat message received": {
+    "Chat with your career assistant": {
       "main": [
         [
           {
-            "node": "AI Agent",
+            "node": "Career assistant agent",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Anthropic Chat Model": {
+    "Claude chat model": {
       "ai_languageModel": [
         [
           {
-            "node": "AI Agent",
+            "node": "Career assistant agent",
             "type": "ai_languageModel",
             "index": 0
           }
         ]
       ]
     },
-    "Simple Memory": {
+    "Remember last 20 messages": {
       "ai_memory": [
         [
           {
-            "node": "AI Agent",
+            "node": "Career assistant agent",
             "type": "ai_memory",
             "index": 0
           }
         ]
       ]
     },
-    "Search jobs": {
+    "Search job board": {
       "ai_tool": [
         [
           {
-            "node": "AI Agent",
+            "node": "Career assistant agent",
             "type": "ai_tool",
             "index": 0
           }
@@ -260,7 +401,51 @@
       "ai_tool": [
         [
           {
-            "node": "AI Agent",
+            "node": "Career assistant agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List saved jobs": {
+      "ai_tool": [
+        [
+          {
+            "node": "Career assistant agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove saved job": {
+      "ai_tool": [
+        [
+          {
+            "node": "Career assistant agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create job alert": {
+      "ai_tool": [
+        [
+          {
+            "node": "Career assistant agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check account": {
+      "ai_tool": [
+        [
+          {
+            "node": "Career assistant agent",
             "type": "ai_tool",
             "index": 0
           }
@@ -271,7 +456,7 @@
       "ai_tool": [
         [
           {
-            "node": "AI Agent",
+            "node": "Career assistant agent",
             "type": "ai_tool",
             "index": 0
           }
@@ -282,7 +467,7 @@
       "ai_tool": [
         [
           {
-            "node": "AI Agent",
+            "node": "Career assistant agent",
             "type": "ai_tool",
             "index": 0
           }
@@ -293,7 +478,40 @@
       "ai_tool": [
         [
           {
-            "node": "AI Agent",
+            "node": "Career assistant agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get cover letter": {
+      "ai_tool": [
+        [
+          {
+            "node": "Career assistant agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update cover letter": {
+      "ai_tool": [
+        [
+          {
+            "node": "Career assistant agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get cover letter download link": {
+      "ai_tool": [
+        [
+          {
+            "node": "Career assistant agent",
             "type": "ai_tool",
             "index": 0
           }
