@@ -4,6 +4,12 @@ Five n8n workflows built on the myLebenslauf node, free to use. Download a file,
 **Workflows → Import from File** (or paste its contents onto the canvas), connect your credentials and
 activate it. Every workflow carries a note on the canvas that says what to set up.
 
+Step-by-step guides with an FAQ for each workflow:
+[English](https://mylebenslauf.online/en/blog/2026/n8n-job-search-automation.html) ·
+[Deutsch](https://mylebenslauf.online/de/blog/2026/n8n-jobsuche-automatisieren.html).
+In n8n you can also import a file straight from its address: workflow menu (⋯) → **Import from URL…** with
+the file's *Raw* link.
+
 All of them need the **myLebenslauf** community node (`n8n-nodes-mylebenslauf`) and a personal API key
 from mylebenslauf.online → Settings → API.
 

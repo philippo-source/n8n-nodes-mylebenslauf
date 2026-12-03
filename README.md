@@ -87,6 +87,8 @@ Some ideas:
 **Ready-made workflows** to import: a daily job digest by email, job alerts on Telegram, a job tracker in
 Google Sheets, AI applications for new jobs, and an AI chat assistant for your CV. See
 [`workflows/`](https://github.com/philippo-source/n8n-nodes-mylebenslauf/tree/main/workflows).
+Step-by-step guides for each: [English](https://mylebenslauf.online/en/blog/2026/n8n-job-search-automation.html),
+[Deutsch](https://mylebenslauf.online/de/blog/2026/n8n-jobsuche-automatisieren.html).
 
 ## Resources
 
