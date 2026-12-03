@@ -1,0 +1,60 @@
+{
+  "name": "n8n-nodes-mylebenslauf",
+  "version": "0.1.0",
+  "description": "n8n nodes for myLebenslauf.online: edit your CV and cover letter, create PDFs, manage application attachments, search jobs and apply with AI.",
+  "license": "MIT",
+  "homepage": "https://mylebenslauf.online/docs/api/",
+  "keywords": [
+    "n8n-community-node-package",
+    "n8n",
+    "mylebenslauf",
+    "cv",
+    "resume",
+    "lebenslauf",
+    "cover letter",
+    "jobs"
+  ],
+  "author": {
+    "name": "myLebenslauf.online",
+    "email": "hello@mylebenslauf.online",
+    "url": "https://mylebenslauf.online"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/philippo-source/n8n-nodes-mylebenslauf.git"
+  },
+  "scripts": {
+    "build": "n8n-node build",
+    "build:watch": "tsc --watch",
+    "dev": "n8n-node dev",
+    "lint": "n8n-node lint",
+    "lint:fix": "n8n-node lint --fix",
+    "test": "npm run build && node test/node.test.js",
+    "release": "n8n-node release",
+    "prepublishOnly": "n8n-node prerelease"
+  },
+  "files": [
+    "dist"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "strict": true,
+    "credentials": [
+      "dist/credentials/MyLebenslaufApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/MyLebenslauf/MyLebenslauf.node.js",
+      "dist/nodes/MyLebenslaufTrigger/MyLebenslaufTrigger.node.js"
+    ]
+  },
+  "devDependencies": {
+    "@n8n/node-cli": "1.4.2",
+    "eslint": "9.32.0",
+    "prettier": "3.6.2",
+    "release-it": "^21.1.0",
+    "typescript": "5.9.2"
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  }
+}
