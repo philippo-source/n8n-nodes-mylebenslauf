@@ -3,16 +3,18 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Daily job digest by email\nEvery morning, the jobs from the last 24 hours that match your search arrive as one email. On days without new jobs, nothing is sent.\n\n### Setup\n1. **myLebenslauf**: create a credential with your API key (mylebenslauf.online → Settings → API).\n2. **Search jobs**: enter your search words and filters (country, place, remote, full/part time).\n3. **Send email**: connect Gmail and put your own address in *To*.\n4. Activate the workflow.\n\nThe job board is refreshed once a day, so one email a day is all you need.",
-        "height": 380,
-        "width": 420,
-        "color": 4
+        "content": "## Daily job digest by email\n\nEvery morning you get one email with the new jobs from the last 24 hours that match your search on the myLebenslauf job board (Germany, Austria, Switzerland, Czechia). No email on days without new jobs.\n\n### How it works\n1. **Every morning at 7** starts the workflow.\n2. **Search jobs** asks the myLebenslauf job board for jobs posted in the last 24 hours that match your search words and filters.\n3. **Build the email** turns the results into one HTML email with title, employer, place and a link to each ad, and stops if there are none.\n4. **Send email** delivers it through Gmail.\n\n### Setup\n1. Create a **myLebenslauf API** credential with a personal API key from mylebenslauf.online → Settings → API (free account).\n2. In **Search jobs**, enter your search words and filters (country, place, remote, full or part time).\n3. In **Send email**, connect Gmail and replace `you@example.com` with your address.\n4. Run it once to test, then activate it.\n\n### Customization\n- Change the time in the schedule; the board is refreshed once a day.\n- Swap Gmail for Outlook, SMTP, Slack or Teams.\n\n**Community node:** [`n8n-nodes-mylebenslauf`](https://www.npmjs.com/package/n8n-nodes-mylebenslauf), tested with version 0.2.0 on n8n 2.50. Install it under **Settings → Community Nodes → Install** ([guide](https://docs.n8n.io/integrations/community-nodes/installation/)). Self-hosted n8n only until the node is verified.\n\nStep-by-step guide: https://mylebenslauf.online/en/blog/2026/n8n-daily-job-digest-email.html",
+        "height": 700,
+        "width": 520
       },
       "id": "9a3d2f10-1c1e-4b6f-9d1a-0a1b2c3d4e01",
       "name": "Sticky Note",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [-520, -200]
+      "position": [
+        -640,
+        -200
+      ]
     },
     {
       "parameters": {
@@ -29,7 +31,10 @@
       "name": "Every morning at 7",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [0, 0]
+      "position": [
+        0,
+        0
+      ]
     },
     {
       "parameters": {
@@ -46,7 +51,10 @@
       "name": "Search jobs",
       "type": "n8n-nodes-mylebenslauf.myLebenslauf",
       "typeVersion": 1,
-      "position": [220, 0]
+      "position": [
+        220,
+        0
+      ]
     },
     {
       "parameters": {
@@ -56,7 +64,10 @@
       "name": "Build the email",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [440, 0]
+      "position": [
+        440,
+        0
+      ]
     },
     {
       "parameters": {
@@ -72,19 +83,78 @@
       "name": "Send email",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
-      "position": [660, 0],
+      "position": [
+        660,
+        0
+      ],
       "webhookId": "5d0c6a9e-6a43-4a3e-8f1e-2b4f0c9d1e05"
+    },
+    {
+      "parameters": {
+        "content": "## Find new jobs\nRuns every morning and searches the job board for jobs posted in the last 24 hours.",
+        "height": 320,
+        "width": 400,
+        "color": 7
+      },
+      "id": "5ec7a001-0000-4000-8000-000000000001",
+      "name": "Section: find jobs",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Email the digest\nOne HTML email with all jobs. Nothing is sent when there are none.",
+        "height": 320,
+        "width": 400,
+        "color": 7
+      },
+      "id": "5ec7a002-0000-4000-8000-000000000001",
+      "name": "Section: send",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        380,
+        -160
+      ]
     }
   ],
   "connections": {
     "Every morning at 7": {
-      "main": [[{ "node": "Search jobs", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Search jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Search jobs": {
-      "main": [[{ "node": "Build the email", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Build the email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Build the email": {
-      "main": [[{ "node": "Send email", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Send email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {

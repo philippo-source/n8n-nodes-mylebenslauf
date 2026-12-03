@@ -3,21 +3,27 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## New job → AI application → your inbox\nWhen a job matching your search appears, myLebenslauf's AI tailors your CV and cover letter to the ad and builds the full application PDF (cover letter, CV, attachments). It lands in your inbox, so you can check it before you send it.\n\n**Needs myLebenslauf Premium.** Up to 5 AI applications a day per account.\n\n### Setup\n1. **New job**: create the myLebenslauf credential with your API key (mylebenslauf.online → Settings → API). Make the search narrow, or pick a saved search: every new match gets an application.\n2. **Apply with AI**: choose the language of the application.\n3. **Send to me**: connect Gmail and put your own address in *To*.\n4. Activate the workflow.\n\nYour CV and cover letter in myLebenslauf are updated by each run. The version before every run is kept in the editor's history (\"Verlauf\"), and each application is saved as a version named after the job.",
-        "height": 520,
-        "width": 480,
-        "color": 4
+        "content": "## New job → AI application → your inbox\n\nWhen a job matching your search appears on the myLebenslauf job board, myLebenslauf's AI tailors your CV and cover letter to the ad and builds the full application PDF (cover letter, CV, attachments). It is emailed to you, so you can review it before sending it anywhere.\n\n### How it works\n1. **New job** (myLebenslauf Trigger) checks every hour for new matching jobs.\n2. **At most 3 per check** caps the number of applications per run.\n3. **Apply with AI** tailors the profile, the bullet points of your existing positions and the cover letter. Employers, titles, dates and education are never changed. It waits for the PDF (about a minute).\n4. **Send to me** emails you the PDF.\n\n### Setup\n1. Needs **myLebenslauf Premium** (up to 5 AI applications a day) and a filled-in CV.\n2. Create a **myLebenslauf API** credential with a personal API key from mylebenslauf.online → Settings → API (free account). Select it in **New job** and **Apply with AI**; keep the search narrow.\n3. Choose the language in **Apply with AI**.\n4. In **Send to me**, connect Gmail and replace `you@example.com` with your address. Activate.\n\n### Customization\n- Store the PDF in Google Drive or Dropbox instead.\n- Ask for approval on Telegram first with a Wait node.\n\nEach run updates your CV and cover letter in myLebenslauf; the previous state is kept in the editor's history.\n\n**Community node:** [`n8n-nodes-mylebenslauf`](https://www.npmjs.com/package/n8n-nodes-mylebenslauf), tested with version 0.2.0 on n8n 2.50. Install it under **Settings → Community Nodes → Install** ([guide](https://docs.n8n.io/integrations/community-nodes/installation/)). Self-hosted n8n only until the node is verified.\n\nStep-by-step guide: https://mylebenslauf.online/en/blog/2026/n8n-ai-job-application-automation.html",
+        "height": 760,
+        "width": 520
       },
       "id": "d5a3e4f0-4c4d-4e5f-a061-3c4d5e6f7a01",
       "name": "Sticky Note",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [-600, -240]
+      "position": [
+        -640,
+        -200
+      ]
     },
     {
       "parameters": {
         "pollTimes": {
-          "item": [{ "mode": "everyHour" }]
+          "item": [
+            {
+              "mode": "everyHour"
+            }
+          ]
         },
         "source": "search",
         "query": "marketing manager",
@@ -30,7 +36,10 @@
       "name": "New job",
       "type": "n8n-nodes-mylebenslauf.myLebenslaufTrigger",
       "typeVersion": 1,
-      "position": [0, 0]
+      "position": [
+        0,
+        0
+      ]
     },
     {
       "parameters": {
@@ -40,7 +49,10 @@
       "name": "At most 3 per check",
       "type": "n8n-nodes-base.limit",
       "typeVersion": 1,
-      "position": [220, 0]
+      "position": [
+        220,
+        0
+      ]
     },
     {
       "parameters": {
@@ -55,7 +67,10 @@
       "name": "Apply with AI",
       "type": "n8n-nodes-mylebenslauf.myLebenslauf",
       "typeVersion": 1,
-      "position": [440, 0]
+      "position": [
+        440,
+        0
+      ]
     },
     {
       "parameters": {
@@ -66,7 +81,11 @@
         "options": {
           "appendAttribution": false,
           "attachmentsUi": {
-            "attachmentsBinary": [{ "property": "application" }]
+            "attachmentsBinary": [
+              {
+                "property": "application"
+              }
+            ]
           }
         }
       },
@@ -74,19 +93,78 @@
       "name": "Send to me",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
-      "position": [660, 0],
+      "position": [
+        660,
+        0
+      ],
       "webhookId": "7e2b5c1a-8d4f-4f6a-9b3c-1d2e3f4a5b05"
+    },
+    {
+      "parameters": {
+        "content": "## Pick new jobs\nNew matching jobs, at most three per check, so a broad search cannot use up the daily limit.",
+        "height": 320,
+        "width": 400,
+        "color": 7
+      },
+      "id": "5ec7a001-0000-4000-8000-000000000004",
+      "name": "Section: new jobs",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Tailor and deliver\nThe AI writes the application; the PDF comes to you for review, never to the employer.",
+        "height": 320,
+        "width": 400,
+        "color": 7
+      },
+      "id": "5ec7a002-0000-4000-8000-000000000004",
+      "name": "Section: apply",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        380,
+        -160
+      ]
     }
   ],
   "connections": {
     "New job": {
-      "main": [[{ "node": "At most 3 per check", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "At most 3 per check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "At most 3 per check": {
-      "main": [[{ "node": "Apply with AI", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Apply with AI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Apply with AI": {
-      "main": [[{ "node": "Send to me", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Send to me",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {
