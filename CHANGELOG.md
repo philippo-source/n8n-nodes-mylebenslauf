@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- README: links to the step-by-step guides on the myLebenslauf blog. No change to the node itself.
+
 ## 0.2.0
 
 - CV and Cover Letter: **Get Download Link**. Makes the PDF and returns a link to it, valid for 30 minutes,
