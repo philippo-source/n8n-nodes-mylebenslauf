@@ -93,8 +93,16 @@ async function staticChecks() {
 			);
 			assert.ok(codex.categories.length && codex.resources.primaryDocumentation[0].url, n);
 		}
-		for (const f of ['icons/mylebenslauf.svg', 'icons/mylebenslauf.dark.svg'])
-			assert.ok(fs.existsSync(path.join(ROOT, f)), f);
+		assert.ok(fs.existsSync(path.join(ROOT, 'icons/mylebenslauf.svg')));
+		// One icon for both themes: white sheets with a black outline read on n8n's dark panel too
+		// (the old dark variant, grey sheets, nearly vanished there). Its own file name also means a
+		// browser that cached 0.1.0's dark icon (n8n serves icons with a long cache time) cannot keep it.
+		for (const f of [
+			'nodes/MyLebenslauf/MyLebenslauf.node.ts',
+			'nodes/MyLebenslaufTrigger/MyLebenslaufTrigger.node.ts',
+			'credentials/MyLebenslaufApi.credentials.ts',
+		])
+			assert.ok(!fs.readFileSync(path.join(ROOT, f), 'utf8').includes('.dark.svg'), f);
 	});
 	await check('README covers credentials, operations and compatibility', () => {
 		const readme = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');

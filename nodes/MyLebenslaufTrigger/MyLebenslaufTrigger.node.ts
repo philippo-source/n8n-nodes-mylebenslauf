@@ -25,7 +25,7 @@ export class MyLebenslaufTrigger implements INodeType {
 		name: 'myLebenslaufTrigger',
 		icon: {
 			light: 'file:../../icons/mylebenslauf.svg',
-			dark: 'file:../../icons/mylebenslauf.dark.svg',
+			dark: 'file:../../icons/mylebenslauf.svg',
 		},
 		group: ['trigger'],
 		version: 1,

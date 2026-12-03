@@ -13,7 +13,7 @@ export class MyLebenslaufApi implements ICredentialType {
 
 	icon: Icon = {
 		light: 'file:../icons/mylebenslauf.svg',
-		dark: 'file:../icons/mylebenslauf.dark.svg',
+		dark: 'file:../icons/mylebenslauf.svg',
 	};
 
 	documentationUrl = 'https://mylebenslauf.online/docs/api/';

@@ -29,7 +29,7 @@ export class MyLebenslauf implements INodeType {
 		name: 'myLebenslauf',
 		icon: {
 			light: 'file:../../icons/mylebenslauf.svg',
-			dark: 'file:../../icons/mylebenslauf.dark.svg',
+			dark: 'file:../../icons/mylebenslauf.svg',
 		},
 		group: ['transform'],
 		version: 1,
