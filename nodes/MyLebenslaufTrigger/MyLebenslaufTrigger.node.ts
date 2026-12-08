@@ -31,20 +31,13 @@ export class MyLebenslaufTrigger implements INodeType {
 		version: 1,
 		subtitle: '={{$parameter["source"] === "savedSearch" ? "New job in saved search" : "New job"}}',
 		description:
-			'Starts the workflow when the myLebenslauf job board finds a new job matching a search',
+			'Starts the workflow when the myLebenslauf job board finds a new job matching a search. The board is refreshed once a day, so polling every few hours is enough.',
 		defaults: { name: 'myLebenslauf Trigger' },
 		polling: true,
 		inputs: [],
 		outputs: [NodeConnectionTypes.Main],
 		credentials: [{ name: 'myLebenslaufApi', required: true }],
 		properties: [
-			{
-				displayName:
-					'The job board is refreshed once a day, so polling every hour or a few times a day is enough',
-				name: 'notice',
-				type: 'notice',
-				default: '',
-			},
 			{
 				displayName: 'Trigger On',
 				name: 'source',

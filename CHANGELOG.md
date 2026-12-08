@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.3.0
+
+Changes asked for in n8n's verification review:
+
+- Job > Search: **Return All** and **Limit** instead of a single Limit (max 500). The node pages through
+  the results itself.
+- Job > Get Many Saved: unchanged in behaviour. The API returns the whole list of saved jobs (at most
+  200) in one response, so there is no paging to follow; Limit cuts that list.
+- Job > Apply With AI: **Language** moved into an **Options** collection (still German by default).
+- myLebenslauf Trigger: the polling advice moved from a notice on the form to the node's description and
+  the README.
+- When the account's daily job limit (5,000 jobs from searches, myLebenslauf API from 2026-12-08 on) runs
+  out during Return All, the jobs already fetched are returned.
+
 ## 0.2.1
 
 - README: links to the step-by-step guides on the myLebenslauf blog. No change to the node itself.

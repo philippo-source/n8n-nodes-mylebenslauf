@@ -33,13 +33,19 @@ const binaryProperty = (
 	displayOptions: show(resource, operation),
 });
 
-const limitFields = (resource: string[], operation: string[], max: number): INodeProperties[] => [
+const limitFields = (
+	resource: string[],
+	operation: string[],
+	max: number,
+	hint?: string,
+): INodeProperties[] => [
 	{
 		displayName: 'Return All',
 		name: 'returnAll',
 		type: 'boolean',
 		default: false,
 		description: 'Whether to return all results or only up to a given limit',
+		...(hint ? { hint } : {}),
 		displayOptions: show(resource, operation),
 	},
 	{
@@ -542,15 +548,12 @@ export const properties: INodeProperties[] = [
 		displayOptions: show(['job', 'savedSearch'], ['search', 'create']),
 	},
 	jobFilters(['job', 'savedSearch'], ['search', 'create']),
-	{
-		displayName: 'Limit',
-		name: 'limit',
-		type: 'number',
-		typeOptions: { minValue: 1, maxValue: 500 },
-		default: 50,
-		description: 'Max number of results to return',
-		displayOptions: show(['job'], ['search']),
-	},
+	...limitFields(
+		['job'],
+		['search'],
+		5000,
+		'The node pages through the results itself. An account gets at most 5,000 jobs a day from searches.',
+	),
 	{
 		displayName: 'Job ID',
 		name: 'jobId',
@@ -560,20 +563,12 @@ export const properties: INodeProperties[] = [
 		description: 'The ID of a job, as returned by Search or the trigger',
 		displayOptions: show(['job'], ['applyWithAi', 'save', 'unsave']),
 	},
-	...limitFields(['job'], ['getSaved'], 200),
-	{
-		displayName: 'Language',
-		name: 'language',
-		type: 'options',
-		default: 'de',
-		options: [
-			{ name: 'English', value: 'en' },
-			{ name: 'German', value: 'de' },
-			{ name: 'Spanish', value: 'es' },
-		],
-		description: 'Language of the tailored application',
-		displayOptions: show(['job'], ['applyWithAi']),
-	},
+	...limitFields(
+		['job'],
+		['getSaved'],
+		200,
+		'The API returns all saved jobs (at most 200) in one response, so there are no pages to follow',
+	),
 	{
 		displayName: 'Wait for Completion',
 		name: 'waitForCompletion',
@@ -588,6 +583,28 @@ export const properties: INodeProperties[] = [
 		displayOptions: {
 			show: { resource: ['job'], operation: ['applyWithAi'], waitForCompletion: [true] },
 		},
+	},
+	{
+		displayName: 'Options',
+		name: 'options',
+		type: 'collection',
+		placeholder: 'Add Option',
+		default: {},
+		displayOptions: show(['job'], ['applyWithAi']),
+		options: [
+			{
+				displayName: 'Language',
+				name: 'language',
+				type: 'options',
+				default: 'de',
+				options: [
+					{ name: 'English', value: 'en' },
+					{ name: 'German', value: 'de' },
+					{ name: 'Spanish', value: 'es' },
+				],
+				description: 'Language of the tailored application. Default: German.',
+			},
+		],
 	},
 
 	/* ------------------------------------------------------------ saved searches */

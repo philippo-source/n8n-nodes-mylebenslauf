@@ -215,6 +215,7 @@ async function readOnlyChecks(credentials) {
 			operation: 'search',
 			query: '',
 			filters: {},
+			returnAll: false,
 			limit: 3,
 		});
 		assert.ok(out.length <= 3);
@@ -510,6 +511,51 @@ async function liveChecks(env) {
 		});
 	});
 
+	await check('Job > Search with Return All follows every page inside the node', async () => {
+		const all = await runAction(action, free, {
+			resource: 'job',
+			operation: 'search',
+			query: '',
+			filters: {},
+			returnAll: true,
+		});
+		assert.ok(all.length > 50, 'more than one page of 50: ' + all.length);
+		assert.strictEqual(new Set(all.map((x) => x.json.id)).size, all.length, 'no job twice');
+	});
+	await check(
+		'the daily job cap: Return All returns what it got, the next search fails with JOB_QUOTA',
+		async () => {
+			// the API runs in this process (test/n8n-node.js), so its cap can be lowered here
+			const before = process.env.API_JOBS_PER_DAY;
+			process.env.API_JOBS_PER_DAY = '70';
+			try {
+				const got = await runAction(action, premium, {
+					resource: 'job',
+					operation: 'search',
+					query: '',
+					filters: {},
+					returnAll: true,
+				});
+				assert.strictEqual(got.length, 70);
+				await expectApiError(
+					() =>
+						runAction(action, premium, {
+							resource: 'job',
+							operation: 'search',
+							query: '',
+							filters: {},
+							returnAll: false,
+							limit: 5,
+						}),
+					'JOB_QUOTA',
+				);
+			} finally {
+				if (before === undefined) delete process.env.API_JOBS_PER_DAY;
+				else process.env.API_JOBS_PER_DAY = before;
+			}
+		},
+	);
+
 	await check('Job > Apply With AI is Premium only', async () => {
 		await expectApiError(
 			() =>
@@ -517,7 +563,7 @@ async function liveChecks(env) {
 					resource: 'job',
 					operation: 'applyWithAi',
 					jobId,
-					language: 'de',
+					options: { language: 'de' },
 					waitForCompletion: false,
 				}),
 			'PREMIUM_REQUIRED',
@@ -531,7 +577,7 @@ async function liveChecks(env) {
 				resource: 'job',
 				operation: 'applyWithAi',
 				jobId,
-				language: 'en',
+				options: { language: 'en' },
 				waitForCompletion: false,
 			});
 			taskId = item.json.id;
@@ -563,7 +609,7 @@ async function liveChecks(env) {
 			resource: 'job',
 			operation: 'applyWithAi',
 			jobId,
-			language: 'en',
+			options: { language: 'en' },
 			waitForCompletion: true,
 			binaryPropertyName: 'data',
 		});
@@ -583,7 +629,7 @@ async function liveChecks(env) {
 			resource: 'job',
 			operation: 'applyWithAi',
 			jobId: otherJob,
-			language: 'de',
+			options: { language: 'de' },
 			waitForCompletion: false,
 		});
 		setTimeout(() => env.finishTask(item.json.id, { status: 'failed', error: 'NO_AD' }), 1500);
@@ -593,7 +639,7 @@ async function liveChecks(env) {
 					resource: 'job',
 					operation: 'applyWithAi',
 					jobId: otherJob,
-					language: 'de',
+					options: { language: 'de' },
 					waitForCompletion: true,
 					binaryPropertyName: 'data',
 				}),

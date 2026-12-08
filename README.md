@@ -36,9 +36,11 @@ community nodes documentation. The package name is `n8n-nodes-mylebenslauf`.
 | AI Application | Get, Download PDF |
 
 **myLebenslauf Trigger** (polling): starts a workflow when the job board finds a new job matching a
-saved search, or matching search words and filters set on the node. The board is refreshed once a day,
-so polling every hour or a few times a day is enough. On activation it starts from "now": jobs already on
-the board do not fire.
+saved search, or matching search words and filters set on the node. On activation it starts from "now":
+jobs already on the board do not fire.
+
+**How often to poll:** the job board is refreshed once a day, so polling every few hours (or once a day) is
+enough. Polling more often finds nothing new and only uses up requests.
 
 Notes:
 
@@ -51,9 +53,16 @@ Notes:
 - **Get Download Link** makes the same PDF and returns a link to it instead of the file, valid for 30
   minutes, for places that can show a link but not a file (an AI agent's chat, a Slack message). The free
   download is counted once, when the link is made; the link can be opened as often as needed.
+- **Lists page for you.** *Job > Search* and *Saved Search > Get Jobs* have *Return All* and *Limit*: the
+  node follows the pages itself. An account gets at most **5,000 jobs a day** from searches (all its API
+  keys together, reset at 00:00 UTC); when Return All reaches that, the node returns the jobs it already
+  has, and the next request that day fails with `Error code: JOB_QUOTA`.
+- **Get Many Saved** has *Return All* and *Limit* too, but makes one request: the API returns the whole
+  list of saved jobs (at most 200) in one response, so there are no pages to follow. *Limit* cuts that list.
 - **Apply With AI** tailors your CV and cover letter to one job and makes the application PDF. It runs in
   the background; by default the node waits for it (up to five minutes) and returns the PDF. Turn off
-  *Wait for Completion* to get the task right away and fetch it later with *AI Application > Get*.
+  *Wait for Completion* to get the task right away and fetch it later with *AI Application > Get*. The
+  application's language (German by default) is under *Options*.
 - Errors from the API carry a code in their description (`Error code: DOWNLOAD_LIMIT`,
   `PREMIUM_REQUIRED`, ...), so a workflow can branch on it with *Continue On Fail*.
 

@@ -17,6 +17,7 @@ import { properties } from './descriptions';
 const POLL_EVERY_MS = 5000;
 const WAIT_AT_MOST_MS = 5 * 60 * 1000;
 const PAGE_SIZE = 50;
+const MAX_PAGES = 500;
 
 /*
  * Programmatic rather than declarative: several operations need more than one request or a file
@@ -135,6 +136,14 @@ function documentFields(this: IExecuteFunctions, i: number): IDataObject {
 	return fields;
 }
 
+/**
+ * Pages through a job list for the user: page 1, 2, ... until the API says there are no more
+ * (`pages`), a short page arrives, or the limit is reached. MAX_PAGES is the API's own last page.
+ *
+ * The API hands an account at most 5,000 jobs a day from searches (429 JOB_QUOTA). When that runs out
+ * in the middle of Return All, the jobs already fetched are returned rather than thrown away; a
+ * request that gets nothing at all still fails with the error.
+ */
 async function limited(
 	this: IExecuteFunctions,
 	path: string,
@@ -142,14 +151,18 @@ async function limited(
 	key: string,
 	returnAll: boolean,
 	limit: number,
+	itemIndex: number,
 ): Promise<IDataObject[]> {
 	const out: IDataObject[] = [];
-	for (let page = 1; page <= 100; page++) {
-		const answer = await apiRequest.call(this, 'GET', path, undefined, {
-			...qs,
-			page,
-			limit: PAGE_SIZE,
-		});
+	for (let page = 1; page <= MAX_PAGES; page++) {
+		// apiRequest throws NodeApiError already (shared/transport.ts); it is passed on unchanged
+		const answer = await apiRequest
+			.call(this, 'GET', path, undefined, { ...qs, page, limit: PAGE_SIZE }, itemIndex)
+			.catch((error: NodeApiError) => {
+				if (out.length && /JOB_QUOTA/.test(String(error.description))) return null;
+				return Promise.reject(error);
+			});
+		if (!answer) break;
 		const rows = (answer[key] as IDataObject[]) || [];
 		out.push(...rows);
 		if (!returnAll && out.length >= limit) return out.slice(0, limit);
@@ -269,8 +282,9 @@ async function run(
 				query: this.getNodeParameter('query', i),
 				...(this.getNodeParameter('filters', i, {}) as IDataObject),
 			});
-			const limit = this.getNodeParameter('limit', i) as number;
-			return many(await limited.call(this, '/jobs', qs, 'jobs', false, limit));
+			const returnAll = this.getNodeParameter('returnAll', i) as boolean;
+			const limit = returnAll ? 0 : (this.getNodeParameter('limit', i) as number);
+			return many(await limited.call(this, '/jobs', qs, 'jobs', returnAll, limit, i));
 		}
 		case 'job.getSaved': {
 			const returnAll = this.getNodeParameter('returnAll', i) as boolean;
@@ -299,12 +313,12 @@ async function run(
 		}
 		case 'job.applyWithAi': {
 			const jobId = this.getNodeParameter('jobId', i) as string;
-			const language = this.getNodeParameter('language', i) as string;
+			const options = this.getNodeParameter('options', i, {}) as IDataObject;
 			const started = await apiRequest.call(
 				this,
 				'POST',
 				`/jobs/${encodeURIComponent(jobId)}/apply-ai`,
-				{ language },
+				{ language: (options.language as string) || 'de' },
 				undefined,
 				i,
 			);
@@ -395,6 +409,7 @@ async function run(
 					'jobs',
 					returnAll,
 					limit,
+					i,
 				),
 			);
 		}
