@@ -36,7 +36,8 @@ community nodes documentation. The package name is `n8n-nodes-mylebenslauf`.
 | AI Application | Get, Download PDF |
 
 **myLebenslauf Trigger** (polling): starts a workflow when the job board finds a new job matching a
-saved search, or matching search words and filters set on the node. On activation it starts from "now":
+saved search, or matching the filters set on the node (search words, country, place, ...). On activation
+it starts from "now":
 jobs already on the board do not fire.
 
 **How often to poll:** the job board is refreshed once a day, so polling every few hours (or once a day) is
@@ -57,8 +58,12 @@ Notes:
   node follows the pages itself. An account gets at most **5,000 jobs a day** from searches (all its API
   keys together, reset at 00:00 UTC); when Return All reaches that, the node returns the jobs it already
   has, and the next request that day fails with `Error code: JOB_QUOTA`.
-- **Get Many Saved** has *Return All* and *Limit* too, but makes one request: the API returns the whole
-  list of saved jobs (at most 200) in one response, so there are no pages to follow. *Limit* cuts that list.
+- **Job > Get Many Saved**, **Saved Search > Get Many** and **Attachment > Get Many** have *Return All*
+  and *Limit* too, but make one request: the API returns the whole list in one response (at most 200 saved
+  jobs, 20 saved searches, 20 attachments), so there are no pages to follow. *Limit* cuts that list.
+- **Optional fields are in collections.** *Search Words* is one of the **Filters** (Job > Search,
+  Saved Search > Create, and the trigger); a saved search's *Name* is under **Options**. A saved search
+  needs at least one filter.
 - **Apply With AI** tailors your CV and cover letter to one job and makes the application PDF. It runs in
   the background; by default the node waits for it (up to five minutes) and returns the PDF. Turn off
   *Wait for Completion* to get the task right away and fetch it later with *AI Application > Get*. The

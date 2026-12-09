@@ -26,8 +26,8 @@
           ]
         },
         "source": "search",
-        "query": "software engineer",
         "filters": {
+          "query": "software engineer",
           "country": "CH"
         }
       },

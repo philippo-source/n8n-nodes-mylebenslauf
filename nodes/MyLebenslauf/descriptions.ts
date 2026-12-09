@@ -36,7 +36,7 @@ const binaryProperty = (
 const limitFields = (
 	resource: string[],
 	operation: string[],
-	max: number,
+	max: number | undefined,
 	hint?: string,
 ): INodeProperties[] => [
 	{
@@ -52,7 +52,7 @@ const limitFields = (
 		displayName: 'Limit',
 		name: 'limit',
 		type: 'number',
-		typeOptions: { minValue: 1, maxValue: max },
+		typeOptions: { minValue: 1, ...(max ? { maxValue: max } : {}) },
 		default: 50,
 		description: 'Max number of results to return',
 		displayOptions: { show: { resource, operation, returnAll: [false] } },
@@ -94,6 +94,14 @@ const jobFilterOptions: INodeProperties[] = [
 			{ name: 'Last 14 Days', value: 14 },
 			{ name: 'Last 30 Days', value: 30 },
 		],
+	},
+	{
+		displayName: 'Search Words',
+		name: 'query',
+		type: 'string',
+		default: '',
+		placeholder: 'e.g. product manager',
+		description: 'Words in the job title or the company name',
 	},
 	{
 		displayName: 'Work Time',
@@ -519,6 +527,12 @@ export const properties: INodeProperties[] = [
 	binaryProperty(['application'], ['downloadPdf'], 'The application as one PDF'),
 
 	/* ------------------------------------------------------------ attachments */
+	...limitFields(
+		['attachment'],
+		['getAll'],
+		undefined,
+		'The API returns all attachments (at most 20) in one response, so there are no pages to follow',
+	),
 	{
 		displayName: 'Input Binary Field',
 		name: 'binaryPropertyName',
@@ -538,15 +552,6 @@ export const properties: INodeProperties[] = [
 	},
 
 	/* ------------------------------------------------------------ jobs */
-	{
-		displayName: 'Search Words',
-		name: 'query',
-		type: 'string',
-		default: '',
-		placeholder: 'e.g. product manager',
-		description: 'Words in the job title or the company name',
-		displayOptions: show(['job', 'savedSearch'], ['search', 'create']),
-	},
 	jobFilters(['job', 'savedSearch'], ['search', 'create']),
 	...limitFields(
 		['job'],
@@ -609,13 +614,29 @@ export const properties: INodeProperties[] = [
 
 	/* ------------------------------------------------------------ saved searches */
 	{
-		displayName: 'Name',
-		name: 'name',
-		type: 'string',
-		default: '',
-		placeholder: 'e.g. Product jobs in Berlin',
+		displayName: 'Options',
+		name: 'options',
+		type: 'collection',
+		placeholder: 'Add Option',
+		default: {},
 		displayOptions: show(['savedSearch'], ['create']),
+		options: [
+			{
+				displayName: 'Name',
+				name: 'name',
+				type: 'string',
+				default: '',
+				placeholder: 'e.g. Product jobs in Berlin',
+				description: 'Empty: myLebenslauf names the search after its filters',
+			},
+		],
 	},
+	...limitFields(
+		['savedSearch'],
+		['getAll'],
+		undefined,
+		'The API returns all saved searches (at most 20) in one response, so there are no pages to follow',
+	),
 	savedSearchId(['delete', 'getJobs']),
 	...limitFields(['savedSearch'], ['getJobs'], 500),
 

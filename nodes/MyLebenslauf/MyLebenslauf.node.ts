@@ -171,6 +171,16 @@ async function limited(
 	return returnAll ? out : out.slice(0, limit);
 }
 
+/**
+ * Return All / Limit for the lists the API hands over whole in one response (saved jobs, saved
+ * searches, attachments): there are no pages to follow, so Limit only cuts the list.
+ */
+function wholeList(this: IExecuteFunctions, list: unknown, itemIndex: number): IDataObject[] {
+	const rows = (list as IDataObject[]) || [];
+	if (this.getNodeParameter('returnAll', itemIndex, false) as boolean) return rows;
+	return rows.slice(0, this.getNodeParameter('limit', itemIndex, 50) as number);
+}
+
 async function run(
 	this: IExecuteFunctions,
 	resource: string,
@@ -255,7 +265,11 @@ async function run(
 
 		case 'attachment.getAll':
 			return many(
-				(await apiRequest.call(this, 'GET', '/attachments', undefined, undefined, i)).attachments,
+				wholeList.call(
+					this,
+					(await apiRequest.call(this, 'GET', '/attachments', undefined, undefined, i)).attachments,
+					i,
+				),
 			);
 		case 'attachment.upload': {
 			const binaryPropertyName = this.getNodeParameter('binaryPropertyName', i) as string;
@@ -278,20 +292,19 @@ async function run(
 		}
 
 		case 'job.search': {
-			const qs = jobQuery({
-				query: this.getNodeParameter('query', i),
-				...(this.getNodeParameter('filters', i, {}) as IDataObject),
-			});
+			const qs = jobQuery(this.getNodeParameter('filters', i, {}) as IDataObject);
 			const returnAll = this.getNodeParameter('returnAll', i) as boolean;
 			const limit = returnAll ? 0 : (this.getNodeParameter('limit', i) as number);
 			return many(await limited.call(this, '/jobs', qs, 'jobs', returnAll, limit, i));
 		}
 		case 'job.getSaved': {
-			const returnAll = this.getNodeParameter('returnAll', i) as boolean;
-			const jobs =
-				((await apiRequest.call(this, 'GET', '/jobs/saved', undefined, undefined, i))
-					.jobs as IDataObject[]) || [];
-			return many(returnAll ? jobs : jobs.slice(0, this.getNodeParameter('limit', i) as number));
+			return many(
+				wholeList.call(
+					this,
+					(await apiRequest.call(this, 'GET', '/jobs/saved', undefined, undefined, i)).jobs,
+					i,
+				),
+			);
 		}
 		case 'job.save': {
 			const jobId = this.getNodeParameter('jobId', i) as string;
@@ -364,16 +377,17 @@ async function run(
 
 		case 'savedSearch.getAll':
 			return many(
-				(await apiRequest.call(this, 'GET', '/jobs/saved-searches', undefined, undefined, i))
-					.searches,
+				wholeList.call(
+					this,
+					(await apiRequest.call(this, 'GET', '/jobs/saved-searches', undefined, undefined, i))
+						.searches,
+					i,
+				),
 			);
 		case 'savedSearch.create': {
-			const body = jobQuery({
-				query: this.getNodeParameter('query', i),
-				...(this.getNodeParameter('filters', i, {}) as IDataObject),
-			});
-			const name = this.getNodeParameter('name', i) as string;
-			if (name) body.name = name;
+			const body = jobQuery(this.getNodeParameter('filters', i, {}) as IDataObject);
+			const options = this.getNodeParameter('options', i, {}) as IDataObject;
+			if (options.name) body.name = options.name;
 			const answer = await apiRequest.call(
 				this,
 				'POST',

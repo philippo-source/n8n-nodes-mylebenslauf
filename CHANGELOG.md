@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.4.0
+
+Changes asked for in n8n's second verification review.
+
+**Breaking for workflows built with 0.3.0 or earlier:** two fields moved, and n8n does not carry a stored
+value over to the new place. Open each myLebenslauf node that used them and enter the value again;
+otherwise a search or trigger runs without search words and matches every job.
+
+- **Search Words** moved into the **Filters** collection: Job > Search, Saved Search > Create, and the
+  trigger's "New Job Matching These Filters".
+- Saved Search > Create: **Name** moved into an **Options** collection.
+- Saved Search > Get Many and Attachment > Get Many: **Return All** and **Limit**. The API returns each
+  list whole in one response (at most 20 entries), so there is no paging to follow; Limit cuts the list.
+- The ready-made workflows in `workflows/` use the new places (and workflow 04 the Language option that
+  moved in 0.3.0).
+
 ## 0.3.0
 
 Changes asked for in n8n's verification review:

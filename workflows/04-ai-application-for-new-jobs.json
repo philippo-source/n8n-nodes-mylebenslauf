@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## New job → AI application → your inbox\n\nWhen a job matching your search appears on the myLebenslauf job board, myLebenslauf's AI tailors your CV and cover letter to the ad and builds the full application PDF (cover letter, CV, attachments). It is emailed to you, so you can review it before sending it anywhere.\n\n### How it works\n1. **New job** (myLebenslauf Trigger) checks every hour for new matching jobs.\n2. **At most 3 per check** caps the number of applications per run.\n3. **Apply with AI** tailors the profile, the bullet points of your existing positions and the cover letter. Employers, titles, dates and education are never changed. It waits for the PDF (about a minute).\n4. **Send to me** emails you the PDF.\n\n### Setup\n1. Needs **myLebenslauf Premium** (up to 5 AI applications a day) and a filled-in CV.\n2. Create a **myLebenslauf API** credential with a personal API key from mylebenslauf.online → Settings → API (free account). Select it in **New job** and **Apply with AI**; keep the search narrow.\n3. Choose the language in **Apply with AI**.\n4. In **Send to me**, connect Gmail and replace `you@example.com` with your address. Activate.\n\n### Customization\n- Store the PDF in Google Drive or Dropbox instead.\n- Ask for approval on Telegram first with a Wait node.\n\nEach run updates your CV and cover letter in myLebenslauf; the previous state is kept in the editor's history.\n\n**Community node:** [`n8n-nodes-mylebenslauf`](https://www.npmjs.com/package/n8n-nodes-mylebenslauf), tested with version 0.2.0 on n8n 2.50. Install it under **Settings → Community Nodes → Install** ([guide](https://docs.n8n.io/integrations/community-nodes/installation/)). Self-hosted n8n only until the node is verified.\n\nStep-by-step guide: https://mylebenslauf.online/en/blog/2026/n8n-ai-job-application-automation.html",
+        "content": "## New job → AI application → your inbox\n\nWhen a job matching your search appears on the myLebenslauf job board, myLebenslauf's AI tailors your CV and cover letter to the ad and builds the full application PDF (cover letter, CV, attachments). It is emailed to you, so you can review it before sending it anywhere.\n\n### How it works\n1. **New job** (myLebenslauf Trigger) checks every hour for new matching jobs.\n2. **At most 3 per check** caps the number of applications per run.\n3. **Apply with AI** tailors the profile, the bullet points of your existing positions and the cover letter. Employers, titles, dates and education are never changed. It waits for the PDF (about a minute).\n4. **Send to me** emails you the PDF.\n\n### Setup\n1. Needs **myLebenslauf Premium** (up to 5 AI applications a day) and a filled-in CV.\n2. Create a **myLebenslauf API** credential with a personal API key from mylebenslauf.online → Settings → API (free account). Select it in **New job** and **Apply with AI**; keep the search narrow.\n3. Choose the language in **Apply with AI**, under **Options**.\n4. In **Send to me**, connect Gmail and replace `you@example.com` with your address. Activate.\n\n### Customization\n- Store the PDF in Google Drive or Dropbox instead.\n- Ask for approval on Telegram first with a Wait node.\n\nEach run updates your CV and cover letter in myLebenslauf; the previous state is kept in the editor's history.\n\n**Community node:** [`n8n-nodes-mylebenslauf`](https://www.npmjs.com/package/n8n-nodes-mylebenslauf), tested with version 0.2.0 on n8n 2.50. Install it under **Settings → Community Nodes → Install** ([guide](https://docs.n8n.io/integrations/community-nodes/installation/)). Self-hosted n8n only until the node is verified.\n\nStep-by-step guide: https://mylebenslauf.online/en/blog/2026/n8n-ai-job-application-automation.html",
         "height": 760,
         "width": 520
       },
@@ -26,8 +26,8 @@
           ]
         },
         "source": "search",
-        "query": "marketing manager",
         "filters": {
+          "query": "marketing manager",
           "country": "DE",
           "place": "Berlin"
         }
@@ -59,7 +59,9 @@
         "resource": "job",
         "operation": "applyWithAi",
         "jobId": "={{ $json.id }}",
-        "language": "de",
+        "options": {
+          "language": "de"
+        },
         "waitForCompletion": true,
         "binaryPropertyName": "application"
       },

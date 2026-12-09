@@ -61,16 +61,8 @@ export class MyLebenslaufTrigger implements INodeType {
 				displayOptions: { show: { source: ['savedSearch'] } },
 			},
 			{
-				displayName: 'Search Words',
-				name: 'query',
-				type: 'string',
-				default: '',
-				placeholder: 'e.g. product manager',
-				description: 'Words in the job title or the company name. Empty: every new job.',
-				displayOptions: { show: { source: ['search'] } },
-			},
-			{
 				...jobFilters([], []),
+				description: 'Without any filter, every new job starts the workflow',
 				displayOptions: { show: { source: ['search'] } },
 			},
 		],
@@ -95,12 +87,7 @@ export class MyLebenslaufTrigger implements INodeType {
 				? `/jobs/saved-searches/${encodeURIComponent(this.getNodeParameter('savedSearchId') as string)}/jobs`
 				: '/jobs';
 		const qs: IDataObject =
-			source === 'savedSearch'
-				? {}
-				: jobQuery({
-						query: this.getNodeParameter('query', ''),
-						...(this.getNodeParameter('filters', {}) as IDataObject),
-					});
+			source === 'savedSearch' ? {} : jobQuery(this.getNodeParameter('filters', {}) as IDataObject);
 
 		// "Fetch Test Event": the newest matching job, whatever the cursor says.
 		if (this.getMode() === 'manual') {

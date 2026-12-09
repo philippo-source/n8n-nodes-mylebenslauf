@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-mylebenslauf",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "n8n nodes for myLebenslauf.online: edit your CV and cover letter, create PDFs, manage application attachments, search jobs and apply with AI.",
   "license": "MIT",
   "homepage": "https://mylebenslauf.online/docs/api/",

@@ -138,6 +138,99 @@ async function staticChecks() {
 			for (const [r, o] of pairs) assert.ok(source.includes(`case '${r}.${o}'`), `${r}.${o}`);
 		},
 	);
+	await check('every Get Many has Return All and Limit (n8n review, 2026-12)', () => {
+		const props = action.description.properties;
+		const { pairs } = offeredOperations(action);
+		const shownFor = (p, r, o) =>
+			p.displayOptions &&
+			p.displayOptions.show &&
+			(p.displayOptions.show.resource || []).includes(r) &&
+			(p.displayOptions.show.operation || []).includes(o);
+		const lists = pairs.filter(([, o]) => /^(getAll|getSaved|getJobs|search)$/.test(o));
+		assert.ok(lists.length >= 5, 'lists: ' + lists.length);
+		for (const [r, o] of lists)
+			for (const name of ['returnAll', 'limit'])
+				assert.ok(
+					props.some((p) => p.name === name && shownFor(p, r, o)),
+					`${r}.${o} has no ${name}`,
+				);
+	});
+	await check(
+		'optional fields live in collections, not at the top level (n8n review, 2026-12)',
+		() => {
+			for (const node of [action, trigger]) {
+				const props = node.description.properties;
+				for (const name of ['query', 'name', 'language'])
+					assert.ok(!props.some((p) => p.name === name), `${node.description.name}: ${name}`);
+				for (const filters of props.filter((p) => p.name === 'filters')) {
+					assert.strictEqual(filters.type, 'collection');
+					assert.ok(
+						filters.options.some((o) => o.name === 'query'),
+						'Search Words in Filters',
+					);
+				}
+				assert.ok(props.some((p) => p.name === 'filters'));
+			}
+			const create = action.description.properties.find(
+				(p) =>
+					p.name === 'options' &&
+					p.displayOptions.show.resource.includes('savedSearch') &&
+					p.displayOptions.show.operation.includes('create'),
+			);
+			assert.ok(create && create.options.some((o) => o.name === 'name'), 'Name in Options');
+		},
+	);
+	await check('the bundled workflows set only parameters the nodes declare', () => {
+		// n8n drops a stored parameter the node does not declare before the node runs
+		// (Workflow constructor -> NodeHelpers.getNodeParameters), without a word. A workflow that
+		// still had Search Words at the top level would search for everything.
+		const { NodeHelpers } = require('n8n-workflow');
+		const byType = {
+			'n8n-nodes-mylebenslauf.myLebenslauf': action,
+			'n8n-nodes-mylebenslauf.myLebenslaufTool': action,
+			'n8n-nodes-mylebenslauf.myLebenslaufTrigger': trigger,
+		};
+		const dir = path.join(ROOT, 'workflows');
+		let nodes = 0;
+		for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.json'))) {
+			const wf = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
+			for (const node of wf.nodes) {
+				const type = byType[node.type];
+				if (!type) {
+					assert.ok(!/mylebenslauf/i.test(node.type), `${file}: unknown node type ${node.type}`);
+					continue;
+				}
+				nodes++;
+				const kept = NodeHelpers.getNodeParameters(
+					type.description.properties,
+					node.parameters,
+					true,
+					false,
+					node,
+					type.description,
+				);
+				// n8n adds these itself: the poll times of a polling trigger, the description of a tool
+				const own = /Trigger$/.test(node.type)
+					? ['pollTimes']
+					: /Tool$/.test(node.type)
+						? ['descriptionType', 'toolDescription']
+						: [];
+				for (const key of Object.keys(node.parameters))
+					assert.ok(
+						key in kept || own.includes(key),
+						`${file} / ${node.name}: "${key}" is not a parameter of the node`,
+					);
+				for (const [name, value] of Object.entries(node.parameters))
+					if (value && typeof value === 'object' && !Array.isArray(value) && name in kept)
+						for (const key of Object.keys(value))
+							assert.ok(
+								key in (kept[name] || {}),
+								`${file} / ${node.name}: "${name}.${key}" is not an option of the node`,
+							);
+			}
+		}
+		assert.ok(nodes >= 5, 'myLebenslauf nodes in the workflows: ' + nodes);
+	});
 	await check('both nodes use the same credential; the trigger polls', () => {
 		assert.strictEqual(action.description.credentials[0].name, 'myLebenslaufApi');
 		assert.strictEqual(trigger.description.credentials[0].name, 'myLebenslaufApi');
@@ -213,7 +306,6 @@ async function readOnlyChecks(credentials) {
 		const out = await runAction(action, credentials, {
 			resource: 'job',
 			operation: 'search',
-			query: '',
 			filters: {},
 			returnAll: false,
 			limit: 3,
@@ -232,11 +324,7 @@ async function readOnlyChecks(credentials) {
 		async () => {
 			const staticData = {};
 			const r = await trigger.poll.call(
-				pollContext(
-					credentials,
-					{ source: 'search', query: '', filters: {} },
-					{ mode: 'manual', staticData },
-				),
+				pollContext(credentials, { source: 'search', filters: {} }, { mode: 'manual', staticData }),
 			);
 			assert.ok(r === null || r[0].length === 1);
 			assert.deepStrictEqual(staticData, {});
@@ -334,7 +422,11 @@ async function liveChecks(env) {
 		for (let n = 0; n < 2; n++) {
 			const res = await fetch(local);
 			assert.strictEqual(res.status, 200);
-			assert.ok(Buffer.from(await res.arrayBuffer()).toString().startsWith('%PDF'));
+			assert.ok(
+				Buffer.from(await res.arrayBuffer())
+					.toString()
+					.startsWith('%PDF'),
+			);
 		}
 	});
 	await check(
@@ -390,8 +482,19 @@ async function liveChecks(env) {
 		);
 		attachmentId = item.json.id;
 		assert.ok(attachmentId);
-		const list = await runAction(action, premium, { resource: 'attachment', operation: 'getAll' });
+		const list = await runAction(action, premium, {
+			resource: 'attachment',
+			operation: 'getAll',
+			returnAll: true,
+		});
 		assert.ok(list.some((x) => x.json.id === attachmentId));
+		const cut = await runAction(action, premium, {
+			resource: 'attachment',
+			operation: 'getAll',
+			returnAll: false,
+			limit: 1,
+		});
+		assert.strictEqual(cut.length, 1);
 	});
 	await check('Attachment > Upload without the binary property is a clear error', async () => {
 		await assert.rejects(
@@ -450,14 +553,41 @@ async function liveChecks(env) {
 			const [created] = await runAction(action, free, {
 				resource: 'savedSearch',
 				operation: 'create',
-				name: 'Berlin',
-				query: '',
+				options: { name: 'Berlin' },
 				filters: { place: 'berlin' },
 			});
 			searchId = created.json.id;
 			assert.ok(searchId);
-			const all = await runAction(action, free, { resource: 'savedSearch', operation: 'getAll' });
+			const all = await runAction(action, free, {
+				resource: 'savedSearch',
+				operation: 'getAll',
+				returnAll: true,
+			});
 			assert.ok(all.some((x) => x.json.id === searchId));
+			// a second search, so that Limit has something to cut
+			await runAction(action, free, {
+				resource: 'savedSearch',
+				operation: 'create',
+				filters: { query: 'product manager', country: 'DE' },
+			});
+			const two = await runAction(action, free, {
+				resource: 'savedSearch',
+				operation: 'getAll',
+				returnAll: true,
+			});
+			assert.strictEqual(two.length, all.length + 1);
+			assert.ok(
+				two.some((x) => x.json.filters && x.json.filters.query === 'product manager'),
+				'Search Words from the Filters collection are stored: ' +
+					JSON.stringify(two.map((x) => x.json.filters)),
+			);
+			const cut = await runAction(action, free, {
+				resource: 'savedSearch',
+				operation: 'getAll',
+				returnAll: false,
+				limit: 1,
+			});
+			assert.strictEqual(cut.length, 1);
 			const options = await action.methods.loadOptions.getSavedSearches.call(baseContext(free, {}));
 			assert.ok(options.some((o) => o.value === searchId && o.name === 'Berlin'));
 			const jobs = await runAction(action, free, {
@@ -475,7 +605,7 @@ async function liveChecks(env) {
 		'Trigger: first activation only sets the cursor; later polls return new jobs once each, across a tie of 130',
 		async () => {
 			const staticData = {};
-			const params = { source: 'search', query: '', filters: {} };
+			const params = { source: 'search', filters: {} };
 			assert.strictEqual(await trigger.poll.call(pollContext(free, params, { staticData })), null);
 			assert.ok(staticData.firstSeenAfter);
 			assert.strictEqual(
@@ -511,11 +641,32 @@ async function liveChecks(env) {
 		});
 	});
 
+	await check('Search Words inside Filters reach the API (search and trigger)', async () => {
+		const search = (query) =>
+			runAction(action, free, {
+				resource: 'job',
+				operation: 'search',
+				filters: { query },
+				returnAll: false,
+				limit: 5,
+			});
+		assert.ok((await search('product manager')).length >= 1);
+		assert.strictEqual((await search('zzzqqq-no-such-job')).length, 0);
+		const poll = (query) =>
+			trigger.poll.call(
+				pollContext(
+					free,
+					{ source: 'search', filters: { query } },
+					{ mode: 'manual', staticData: {} },
+				),
+			);
+		assert.ok(await poll('product manager'));
+		assert.strictEqual(await poll('zzzqqq-no-such-job'), null);
+	});
 	await check('Job > Search with Return All follows every page inside the node', async () => {
 		const all = await runAction(action, free, {
 			resource: 'job',
 			operation: 'search',
-			query: '',
 			filters: {},
 			returnAll: true,
 		});
@@ -532,7 +683,6 @@ async function liveChecks(env) {
 				const got = await runAction(action, premium, {
 					resource: 'job',
 					operation: 'search',
-					query: '',
 					filters: {},
 					returnAll: true,
 				});
@@ -542,7 +692,6 @@ async function liveChecks(env) {
 						runAction(action, premium, {
 							resource: 'job',
 							operation: 'search',
-							query: '',
 							filters: {},
 							returnAll: false,
 							limit: 5,

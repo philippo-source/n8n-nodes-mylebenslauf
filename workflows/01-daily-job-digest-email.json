@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Daily job digest by email\n\nEvery morning you get one email with the new jobs from the last 24 hours that match your search on the myLebenslauf job board (Germany, Austria, Switzerland, Czechia). No email on days without new jobs.\n\n### How it works\n1. **Every morning at 7** starts the workflow.\n2. **Search jobs** asks the myLebenslauf job board for jobs posted in the last 24 hours that match your search words and filters.\n3. **Build the email** turns the results into one HTML email with title, employer, place and a link to each ad, and stops if there are none.\n4. **Send email** delivers it through Gmail.\n\n### Setup\n1. Create a **myLebenslauf API** credential with a personal API key from mylebenslauf.online → Settings → API (free account).\n2. In **Search jobs**, enter your search words and filters (country, place, remote, full or part time).\n3. In **Send email**, connect Gmail and replace `you@example.com` with your address.\n4. Run it once to test, then activate it.\n\n### Customization\n- Change the time in the schedule; the board is refreshed once a day.\n- Swap Gmail for Outlook, SMTP, Slack or Teams.\n\n**Community node:** [`n8n-nodes-mylebenslauf`](https://www.npmjs.com/package/n8n-nodes-mylebenslauf), tested with version 0.2.0 on n8n 2.50. Install it under **Settings → Community Nodes → Install** ([guide](https://docs.n8n.io/integrations/community-nodes/installation/)). Self-hosted n8n only until the node is verified.\n\nStep-by-step guide: https://mylebenslauf.online/en/blog/2026/n8n-daily-job-digest-email.html",
+        "content": "## Daily job digest by email\n\nEvery morning you get one email with the new jobs from the last 24 hours that match your search on the myLebenslauf job board (Germany, Austria, Switzerland, Czechia). No email on days without new jobs.\n\n### How it works\n1. **Every morning at 7** starts the workflow.\n2. **Search jobs** asks the myLebenslauf job board for jobs posted in the last 24 hours that match your search words and filters.\n3. **Build the email** turns the results into one HTML email with title, employer, place and a link to each ad, and stops if there are none.\n4. **Send email** delivers it through Gmail.\n\n### Setup\n1. Create a **myLebenslauf API** credential with a personal API key from mylebenslauf.online → Settings → API (free account).\n2. In **Search jobs**, open **Filters** and set your search words and the other filters (country, place, remote, full or part time).\n3. In **Send email**, connect Gmail and replace `you@example.com` with your address.\n4. Run it once to test, then activate it.\n\n### Customization\n- Change the time in the schedule; the board is refreshed once a day.\n- Swap Gmail for Outlook, SMTP, Slack or Teams.\n\n**Community node:** [`n8n-nodes-mylebenslauf`](https://www.npmjs.com/package/n8n-nodes-mylebenslauf), tested with version 0.2.0 on n8n 2.50. Install it under **Settings → Community Nodes → Install** ([guide](https://docs.n8n.io/integrations/community-nodes/installation/)). Self-hosted n8n only until the node is verified.\n\nStep-by-step guide: https://mylebenslauf.online/en/blog/2026/n8n-daily-job-digest-email.html",
         "height": 700,
         "width": 520
       },
@@ -40,8 +40,8 @@
       "parameters": {
         "resource": "job",
         "operation": "search",
-        "query": "product manager",
         "filters": {
+          "query": "product manager",
           "country": "DE",
           "postedWithinDays": 1
         },

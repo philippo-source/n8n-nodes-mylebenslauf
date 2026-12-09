@@ -26,8 +26,8 @@
           ]
         },
         "source": "search",
-        "query": "data analyst",
         "filters": {
+          "query": "data analyst",
           "country": "DE"
         }
       },

@@ -141,8 +141,8 @@
         "toolDescription": "Search open jobs on the myLebenslauf job board (Germany, Austria, Switzerland, Czechia), newest first. Returns id, title, employer, place, country, workplace, posted date, excerpt and url for each job.",
         "resource": "job",
         "operation": "search",
-        "query": "={{ $fromAI('query', 'Words in the job title or the company name, e.g. product manager', 'string') }}",
         "filters": {
+          "query": "={{ $fromAI('query', 'Words in the job title or the company name, e.g. product manager', 'string') }}",
           "country": "={{ $fromAI('country', 'Two-letter country code DE, AT, CH or CZ; empty string for any country', 'string') }}",
           "place": "={{ $fromAI('place', 'City or region, e.g. Berlin; empty string for anywhere', 'string') }}",
           "workplace": "={{ $fromAI('workplace', 'remote, hybrid or onsite; empty string for any', 'string') }}"
@@ -216,9 +216,11 @@
         "toolDescription": "Save a search (a job alert) on myLebenslauf. New matching jobs then show up on the user's job page and can start alert workflows. Only when the user asks for an alert.",
         "resource": "savedSearch",
         "operation": "create",
-        "name": "={{ $fromAI('name', 'A short name for the alert, e.g. Product jobs in Berlin', 'string') }}",
-        "query": "={{ $fromAI('query', 'Words in the job title or the company name', 'string') }}",
+        "options": {
+          "name": "={{ $fromAI('name', 'A short name for the alert, e.g. Product jobs in Berlin', 'string') }}"
+        },
         "filters": {
+          "query": "={{ $fromAI('query', 'Words in the job title or the company name', 'string') }}",
           "country": "={{ $fromAI('country', 'Two-letter country code DE, AT, CH or CZ; empty string for any country', 'string') }}",
           "place": "={{ $fromAI('place', 'City or region, e.g. Berlin; empty string for anywhere', 'string') }}",
           "workplace": "={{ $fromAI('workplace', 'remote, hybrid or onsite; empty string for any', 'string') }}"
