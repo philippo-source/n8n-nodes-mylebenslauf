@@ -43,6 +43,7 @@ export class MyLebenslaufTrigger implements INodeType {
 				name: 'source',
 				type: 'options',
 				noDataExpression: true,
+				required: true,
 				default: 'search',
 				options: [
 					{ name: 'New Job Matching a Saved Search', value: 'savedSearch' },

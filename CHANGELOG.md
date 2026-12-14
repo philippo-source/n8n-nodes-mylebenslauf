@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.1
+
+The last item from n8n's verification review.
+
+- Trigger: **Trigger On** is marked required. It always has a value; n8n's linter
+  (`non-required-fields-in-collection`) asks for it. No change for existing workflows.
+
 ## 0.4.0
 
 Changes asked for in n8n's second verification review.
